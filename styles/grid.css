@@ -1,15 +1,12 @@
-.brockmann-grid-shell,
-.brockmann-grid-debug-overlay {
-    --grid-guide-color: color-mix(in oklab, var(--ral-9007) 52%, transparent);
-    --grid-guide-line: var(--grid-guide-color);
-    --grid-guide-hatch-color: var(--grid-guide-color);
-    --grid-guide-hatch-size: 14px;
-    --grid-guide-line-width: 1.25px;
-    --grid-guide-dot-size: 14px;
-    --grid-guide-hatch-mask-col: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2214%22%20height%3D%2214%22%20viewBox%3D%220%200%2014%2014%22%3E%3Cpath%20d%3D%22M-4%20-4%20L14%2014%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.5%206%22/%3E%3C/svg%3E");
-    --grid-guide-hatch-mask-row: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2214%22%20height%3D%2214%22%20viewBox%3D%220%200%2014%2014%22%3E%3Cpath%20d%3D%22M-4%2014%20L14%20-4%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.5%206%22/%3E%3C/svg%3E");
-    --grid-guide-line-mask-col: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%222%22%20height%3D%2214%22%20viewBox%3D%220%200%202%2014%22%3E%3Cpath%20d%3D%22M1%20-4%20L1%2018%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.5%206%22/%3E%3C/svg%3E");
-    --grid-guide-line-mask-row: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2214%22%20height%3D%222%22%20viewBox%3D%220%200%2014%202%22%3E%3Cpath%20d%3D%22M-4%201%20L18%201%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.35%22%20stroke-linecap%3D%22round%22%20stroke-dasharray%3D%220.5%206%22/%3E%3C/svg%3E");
+:root {
+    --grid-guide-ink: #2455b4;
+    --grid-guide-line: rgb(46 106 212 / 28%);
+    --grid-guide-space: rgb(46 106 212 / 11%);
+    --grid-guide-hatch: repeating-linear-gradient(
+        135deg,
+        transparent 0 5px,
+        color-mix(in srgb, var(--grid-guide-ink) 16%, transparent) 5px 6px
+    );
 }
 
 .brockmann-grid-shell {
@@ -20,6 +17,9 @@
 }
 
 .brockmann-grid {
+    /* A nested grid starts a new set of tracks, even if it only declares a base count. */
+    --brockmann-grid-columns-base: 1;
+    --brockmann-grid-columns-md: var(--brockmann-grid-columns-base);
     position: relative;
     z-index: 1;
     display: grid;
@@ -33,6 +33,10 @@
 }
 
 .brockmann-grid-item--responsive {
+    --brockmann-grid-column-base: auto;
+    --brockmann-grid-row-base: auto;
+    --brockmann-grid-column-md: var(--brockmann-grid-column-base);
+    --brockmann-grid-row-md: var(--brockmann-grid-row-base);
     grid-column: var(--brockmann-grid-column-base, auto);
     grid-row: var(--brockmann-grid-row-base, auto);
 }
@@ -40,7 +44,10 @@
 @media (min-width: 48rem) {
     .brockmann-grid {
         gap: var(--grid-gutter-wide);
-        grid-template-columns: repeat(var(--brockmann-grid-columns-md, var(--brockmann-grid-columns-base, 1)), minmax(0, 1fr));
+        grid-template-columns: repeat(
+            var(--brockmann-grid-columns-md, var(--brockmann-grid-columns-base, 1)),
+            minmax(0, 1fr)
+        );
     }
 
     .brockmann-grid--subgrid {
@@ -80,6 +87,8 @@ html[data-brockmann-grid-debug="on"] .brockmann-grid-debug-overlay {
 
 .brockmann-grid-debug-overlay__hatches {
     z-index: 0;
+    clip-path: inset(100%);
+    background: var(--grid-guide-hatch);
 }
 
 .brockmann-grid-debug-overlay__lines {
@@ -90,46 +99,39 @@ html[data-brockmann-grid-debug="on"] .brockmann-grid-debug-overlay {
     position: absolute;
     box-sizing: border-box;
     background-color: var(--grid-guide-line);
-    -webkit-mask-image: var(--grid-guide-line-mask);
-    mask-image: var(--grid-guide-line-mask);
-    -webkit-mask-repeat: repeat;
-    mask-repeat: repeat;
-    -webkit-mask-size: var(--grid-guide-dot-size) var(--grid-guide-dot-size);
-    mask-size: var(--grid-guide-dot-size) var(--grid-guide-dot-size);
 }
 
 .brockmann-grid-guide-line--col {
-    width: var(--grid-guide-line-width);
-    --grid-guide-line-mask: var(--grid-guide-line-mask-col);
-    -webkit-mask-size: 2px var(--grid-guide-dot-size);
-    mask-size: 2px var(--grid-guide-dot-size);
+    width: 1px;
 }
 
 .brockmann-grid-guide-line--row {
-    height: var(--grid-guide-line-width);
-    --grid-guide-line-mask: var(--grid-guide-line-mask-row);
-    -webkit-mask-size: var(--grid-guide-dot-size) 2px;
-    mask-size: var(--grid-guide-dot-size) 2px;
+    height: 1px;
 }
 
-.brockmann-grid-gutter-fill {
+/* A single repeating background keeps the overlay small on long documents. */
+html[data-brockmann-grid-debug="on"] :is(.brockmann-spacer, [data-brockmann-rhythm=""]) {
+    background-image: linear-gradient(to bottom, var(--grid-guide-line) 1px, transparent 1px);
+    background-size: 100% var(--typo-baseline-grid);
+}
+
+/* Paint the empty baseline between adjacent paragraphs from baseline to baseline. */
+html[data-brockmann-grid-debug="on"] [data-brockmann-rhythm=""] .typo-body + .typo-body:not(.typo-list *)::before {
+    content: "";
     position: absolute;
-    box-sizing: border-box;
-    background-color: var(--grid-guide-hatch-color);
-    -webkit-mask-image: var(--grid-guide-hatch-mask);
-    mask-image: var(--grid-guide-hatch-mask);
-    -webkit-mask-repeat: repeat;
-    mask-repeat: repeat;
-    -webkit-mask-size: var(--grid-guide-hatch-size) var(--grid-guide-hatch-size);
-    mask-size: var(--grid-guide-hatch-size) var(--grid-guide-hatch-size);
+    pointer-events: none;
+    inset-inline: 0;
+    bottom: calc(100% + var(--typo-baseline-grid) - var(--body-phase, var(--typo-baseline-grid)));
+    height: var(--typo-paragraph-space);
+    background-color: var(--grid-guide-space);
 }
 
-.brockmann-grid-gutter-fill--row {
-    --grid-guide-hatch-mask: var(--grid-guide-hatch-mask-row);
+html[data-brockmann-grid-debug="on"] .brockmann-spacer {
+    background-color: var(--grid-guide-space);
 }
 
-.brockmann-grid-gutter-fill--col {
-    --grid-guide-hatch-mask: var(--grid-guide-hatch-mask-col);
+html[data-brockmann-grid-debug="on"] [data-brockmann-rhythm] .brockmann-spacer {
+    background-image: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

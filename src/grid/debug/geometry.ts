@@ -68,14 +68,25 @@ export function collectMetricsForShell(
     const columnGap = parsePx(computed.columnGap);
     const rowGap = parsePx(computed.rowGap);
     const isSubgridColumns = isSubgridTrack(computed.gridTemplateColumns);
-    const rowGutters = collectRowGutters(grid, bounds, rowGap);
+    // Used tracks include media-driven row heights. Item tops can differ within a
+    // single row when children are centred or span more than one track.
+    const tracks = extractUsedTrackSizesPx(computed.gridTemplateRows ?? "");
+    let y = bounds.top + parsePx(computed.paddingTop) + parsePx(computed.borderTopWidth);
+    const rowGutters =
+        tracks.length && rowGap > GRID_EPSILON
+            ? tracks.slice(0, -1).map((height) => {
+                  const y1 = y + height;
+                  y = y1 + rowGap;
+                  return { x1: bounds.left, x2: bounds.right, y1, y2: y };
+              })
+            : collectRowGutters(grid, bounds, rowGap);
     const metrics: GridMetrics = {
         shell,
         bounds,
         depth: getShellDepth(shell),
         isColumnSource: false,
         columnGutters: [],
-        rowGutters: rowGutters.length > 0 ? rowGutters : collectRowGuttersLegacy(grid, bounds),
+        rowGutters: tracks.length || rowGutters.length > 0 ? rowGutters : collectRowGuttersLegacy(grid, bounds),
     };
 
     if (isSubgridColumns) {
@@ -138,12 +149,7 @@ export function createScene(): GridScene {
     };
 }
 
-export function addLine(
-    map: SceneMap,
-    axis: number,
-    start: number,
-    end: number
-): void {
+export function addLine(map: SceneMap, axis: number, start: number, end: number): void {
     if (!Number.isFinite(axis) || !Number.isFinite(start) || !Number.isFinite(end)) return;
     if (Math.abs(end - start) <= GRID_EPSILON) return;
 
@@ -169,10 +175,7 @@ export function addHatch(
         return;
     }
 
-    if (
-        Math.abs(fixedEnd - fixedStart) <= GRID_EPSILON ||
-        Math.abs(spanEnd - spanStart) <= GRID_EPSILON
-    ) {
+    if (Math.abs(fixedEnd - fixedStart) <= GRID_EPSILON || Math.abs(spanEnd - spanStart) <= GRID_EPSILON) {
         return;
     }
 
@@ -182,27 +185,27 @@ export function addHatch(
     map.set(key, spans);
 }
 
-export function paintScene(
-    scene: GridScene,
-    hatchLayer: HTMLElement,
-    lineLayer: HTMLElement
-): void {
-    hatchLayer.replaceChildren();
+export function paintScene(scene: GridScene, hatchLayer: HTMLElement, lineLayer: HTMLElement): void {
+    // Trace every gutter clockwise. Nonzero winding keeps overlaps inside the
+    // same clip, so nested grids share one continuous pattern at intersections.
+    const gutters: string[] = [];
     lineLayer.replaceChildren();
 
     for (const [key, spans] of scene.colHatches) {
         const [x1, x2] = key.split("|").map(Number);
         for (const span of mergeSpans(spans)) {
-            appendHatchElement(hatchLayer, "col", x1, x2, span.start, span.end);
+            gutters.push(`M${x1} ${span.start}H${x2}V${span.end}H${x1}Z`);
         }
     }
 
     for (const [key, spans] of scene.rowHatches) {
         const [y1, y2] = key.split("|").map(Number);
         for (const span of mergeSpans(spans)) {
-            appendHatchElement(hatchLayer, "row", y1, y2, span.start, span.end);
+            gutters.push(`M${span.start} ${y1}H${span.end}V${y2}H${span.start}Z`);
         }
     }
+
+    hatchLayer.style.clipPath = gutters.length ? `path("${gutters.join("")}")` : "";
 
     for (const [key, spans] of scene.colLines) {
         const x = Number(key);
@@ -221,15 +224,26 @@ export function paintScene(
 
 export function updateResizeObservers(
     shells: HTMLElement[],
-    resizeObserver: ResizeObserver | null
+    resizeObserver: ResizeObserver | null,
+    observed: Set<HTMLElement>
 ): void {
-    if (!(resizeObserver instanceof ResizeObserver)) return;
+    if (!resizeObserver) return;
 
-    resizeObserver.disconnect();
+    // Re-observing an unchanged grid would trigger a fresh initial resize notification.
+    const next = new Set(shells);
     for (const shell of shells) {
-        resizeObserver.observe(shell);
         const grid = getGridElement(shell);
-        if (grid instanceof HTMLElement && grid !== shell) resizeObserver.observe(grid);
+        if (grid instanceof HTMLElement) next.add(grid);
+    }
+    for (const element of observed) {
+        if (next.has(element)) continue;
+        resizeObserver.unobserve(element);
+        observed.delete(element);
+    }
+    for (const element of next) {
+        if (observed.has(element)) continue;
+        resizeObserver.observe(element);
+        observed.add(element);
     }
 }
 
@@ -268,37 +282,7 @@ function appendLineElement(
     lineLayer.appendChild(line);
 }
 
-function appendHatchElement(
-    hatchLayer: HTMLElement,
-    orientation: "col" | "row",
-    fixedStart: number,
-    fixedEnd: number,
-    spanStart: number,
-    spanEnd: number
-): void {
-    const fill = document.createElement("span");
-    fill.className = `brockmann-grid-gutter-fill brockmann-grid-gutter-fill--${orientation}`;
-
-    if (orientation === "col") {
-        fill.style.left = `${fixedStart}px`;
-        fill.style.width = `${Math.max(0, fixedEnd - fixedStart)}px`;
-        fill.style.top = `${spanStart}px`;
-        fill.style.height = `${Math.max(0, spanEnd - spanStart)}px`;
-    } else {
-        fill.style.top = `${fixedStart}px`;
-        fill.style.height = `${Math.max(0, fixedEnd - fixedStart)}px`;
-        fill.style.left = `${spanStart}px`;
-        fill.style.width = `${Math.max(0, spanEnd - spanStart)}px`;
-    }
-
-    hatchLayer.appendChild(fill);
-}
-
-function collectRowGutters(
-    grid: HTMLElement,
-    bounds: GridBounds,
-    rowGap: number
-): GridGutter[] {
+function collectRowGutters(grid: HTMLElement, bounds: GridBounds, rowGap: number): GridGutter[] {
     if (!Number.isFinite(rowGap) || rowGap <= GRID_EPSILON) return [];
 
     const rowStarts = Array.from(grid.children)

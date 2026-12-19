@@ -40,6 +40,7 @@ export function ensureGridDebug(): GridDebugController | null {
     window[GRID_DEBUG_INIT_KEY] = true;
 
     let raf = 0;
+    const observedGrids = new Set<HTMLElement>();
     let resizeObserver: ResizeObserver | null = null;
     let mutationObserver: MutationObserver | null = null;
     let observedBody: HTMLElement | null = null;
@@ -70,9 +71,12 @@ export function ensureGridDebug(): GridDebugController | null {
         if (!layers) return;
 
         if (!isEnabled()) {
-            layers.hatchLayer.replaceChildren();
+            resizeObserver?.disconnect();
+            observedGrids.clear();
+            layers.hatchLayer.style.clipPath = "";
             layers.lineLayer.replaceChildren();
             layers.overlay.removeAttribute("data-active");
+            layers.overlay.style.display = "none";
             return;
         }
 
@@ -81,7 +85,7 @@ export function ensureGridDebug(): GridDebugController | null {
         );
 
         shells.sort((left, right) => getShellDepth(left) - getShellDepth(right));
-        updateResizeObservers(shells, resizeObserver);
+        updateResizeObservers(shells, resizeObserver, observedGrids);
 
         const metricsByShell = new Map<HTMLElement, GridMetrics>();
         const scene = createScene();
@@ -99,10 +103,29 @@ export function ensureGridDebug(): GridDebugController | null {
                 addLine(scene.rowLines, bottom, left, right);
             }
 
+            // Keep full-width spaces clear of column hatching.
+            const spaces = Array.from(
+                shell.querySelectorAll<HTMLElement>('.brockmann-spacer, [data-brockmann-rhythm="local"]'),
+                (space) => {
+                    const rect = space.getBoundingClientRect();
+                    return {
+                        x1: rect.left + window.scrollX,
+                        x2: rect.right + window.scrollX,
+                        y1: rect.top + window.scrollY,
+                        y2: rect.bottom + window.scrollY,
+                    };
+                }
+            );
+            const cuts = spaces.sort((a, b) => a.y1 - b.y1);
             for (const gutter of metrics.columnGutters) {
-                addHatch(scene.colHatches, gutter.x1, gutter.x2, gutter.y1, gutter.y2);
-                addLine(scene.colLines, gutter.x1, gutter.y1, gutter.y2);
-                addLine(scene.colLines, gutter.x2, gutter.y1, gutter.y2);
+                let start = gutter.y1;
+                for (const cut of cuts) {
+                    if (cut.x1 > gutter.x1 || cut.x2 < gutter.x2 || cut.y2 <= start) continue;
+                    if (cut.y1 >= gutter.y2) break;
+                    if (cut.y1 > start) addHatch(scene.colHatches, gutter.x1, gutter.x2, start, cut.y1);
+                    start = cut.y2;
+                }
+                if (start < gutter.y2) addHatch(scene.colHatches, gutter.x1, gutter.x2, start, gutter.y2);
             }
 
             for (const gutter of metrics.rowGutters) {
@@ -152,7 +175,10 @@ export function ensureGridDebug(): GridDebugController | null {
         }
 
         if (!mutationObserver) {
-            mutationObserver = new MutationObserver(() => {
+            mutationObserver = new MutationObserver((records) => {
+                // Painting the overlay must not schedule the next paint.
+                const overlay = document.getElementById(GRID_DEBUG_OVERLAY_ID);
+                if (overlay && records.every(({ target }) => overlay.contains(target))) return;
                 bindToggles();
                 syncToggleButtons();
                 if (isEnabled()) scheduleRender();
@@ -183,14 +209,6 @@ export function ensureGridDebug(): GridDebugController | null {
     window.addEventListener("resize", () => {
         if (isEnabled()) scheduleRender();
     });
-    window.addEventListener(
-        "scroll",
-        () => {
-            if (isEnabled()) scheduleRender();
-        },
-        { passive: true }
-    );
-
     if (document.fonts?.ready) {
         document.fonts.ready.then(() => {
             if (isEnabled()) scheduleRender();
@@ -259,14 +277,12 @@ function ensureOverlay(): {
 function setOverlayExtent(overlay: HTMLElement): void {
     const doc = document.documentElement;
     const body = document.body;
+    // Exclude the previous overlay extent when the viewport or content shrinks.
+    overlay.style.display = "none";
     const width = Math.max(doc.scrollWidth, body?.scrollWidth ?? 0, doc.clientWidth, window.innerWidth);
-    const height = Math.max(
-        doc.scrollHeight,
-        body?.scrollHeight ?? 0,
-        doc.clientHeight,
-        window.innerHeight
-    );
+    const height = Math.max(doc.scrollHeight, body?.scrollHeight ?? 0, doc.clientHeight, window.innerHeight);
 
+    overlay.style.display = "";
     overlay.style.width = `${width}px`;
     overlay.style.height = `${height}px`;
 }

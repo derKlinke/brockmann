@@ -1,59 +1,32 @@
 # Brockmann
 
-Shared typography and grid primitives extracted from `klinke.studio`.
-
-Named after Josef Muller-Brockmann, the Swiss graphic designer whose book
-_Grid Systems in Graphic Design_ remains a canonical reference for editorial
-grid construction and typographic discipline.
-
-## Includes
-
-- `TypoRoot`
-- `TypoHeading`, `TypoH1` through `TypoH6`
-- `TypoBody`, `TypoCaption`, `TypoMeta`
-- `TypoLinkList`, `TypoLinkListItem`
-- `TypoList`, `TypoListItem`
-- `Spacer`
-- `TypoFigure`
-- `TypoEditorialLink`
-- `Grid` and `Grid.Item`
-- `ensureGridDebug()`
-- typography token helpers from `system.ts`
-- CSS entrypoints for tokens, core typography, grid styles, and presets
+Brockmann sets type, columns and space from a base size and a ratio. The default is the [klinke.studio specimen](https://klinke.studio/fun/typo). Move the two sliders there to see how the page changes.
 
 ## Install
 
-```bash
-npm install @derklinke/brockmann react
+Use the **built tarball** from [Releases](https://github.com/derKlinke/brockmann/releases). The repository root is a private build manifest and points at TypeScript sources. Use Node 22.18+ and an ESM bundler. The React components require React 19.
+
+```sh
+npm install react@19 react-dom@19 https://github.com/derKlinke/brockmann/releases/download/v2.0.0/derklinke-brockmann-2.0.0.tgz
 ```
 
-## Usage
+Import the stylesheet once in the application layout. It includes the generated preset, typography and grid. No Tailwind, global reset, external stylesheet or font download is required.
 
 ```tsx
-import {
-    Grid,
-    TypoBody,
-    TypoH1,
-    TypoRoot,
-} from "@derklinke/brockmann";
-import "@derklinke/brockmann/styles/tokens.css";
-import "@derklinke/brockmann/styles/spacing.css";
-import "@derklinke/brockmann/styles/core.css";
-import "@derklinke/brockmann/styles/grid.css";
-import "@derklinke/brockmann/styles/presets/site.css";
+import "@derklinke/brockmann/styles.css";
+import { Grid, TypoRoot, TypoH1, TypoBody, MediumSpace } from "@derklinke/brockmann";
 
-export function Example() {
+export function Story() {
     return (
-        <TypoRoot className="typo-preset-site">
+        <TypoRoot as="article" data-brockmann-rhythm="">
             <Grid>
-                <Grid.Item columnSpan="full">
-                    <TypoH1 snapToGridBottom>Grid systems in graphic design</TypoH1>
+                <Grid.Item columnSpan={{ base: "full", md: 3 }}>
+                    <TypoH1>Sunday walks</TypoH1>
+                    <TypoBody>At the bridge, turn left and follow the river.</TypoBody>
                 </Grid.Item>
-                <Grid.Item columnSpan={3}>
-                    <TypoBody>
-                        Brockmann exposes the shared editorial typography and grid contract used on
-                        klinke.studio.
-                    </TypoBody>
+                <MediumSpace />
+                <Grid.Item columnSpan="full">
+                    <TypoBody>There are two paths back to the station.</TypoBody>
                 </Grid.Item>
             </Grid>
         </TypoRoot>
@@ -61,373 +34,150 @@ export function Example() {
 }
 ```
 
-## Typography system
+CSS supplies the first layout. Mount the browser module for measured baselines, image fitting and paragraph composition. See [the complete example](https://github.com/derKlinke/brockmann/blob/v2.0.0/examples/article.tsx) and [a brand stylesheet](https://github.com/derKlinke/brockmann/blob/v2.0.0/examples/brand.css).
 
-Brockmann exposes a small editorial type system. Each primitive maps to a specific
-CSS class and shared spacing contract; the package is intentionally narrow rather than
-theme-variant-heavy.
+## Browser integration
 
-### 1. Establish the root
+For a static document, run this once in a deferred module after the markup has been parsed.
 
-`TypoRoot` is the single typography context. It computes the CSS custom properties used
-by every `Typo*` primitive.
+```js
+import { typeset, ensureGridDebug } from "@derklinke/brockmann/browser";
 
-```tsx
-<TypoRoot className="typo-preset-site">
-    {/* typography primitives */}
-</TypoRoot>
+const dispose = typeset();
+const guides = ensureGridDebug();
+guides?.setEnabled(true);
 ```
 
-Key props:
+Guides are optional. A button with `data-grid-debug-toggle` toggles them and receives `aria-pressed`. The controller also exposes `toggle()` and `renderAll()`. The choice persists in the `brockmann_grid_debug` cookie. The overlay reads actual tracks and gutters, including nested grids. Horizontal lines start at the element with `data-brockmann-rhythm=""`. Use one origin for a continuous page.
 
-- `baseSize`: body text size in px; default `13`
-- `r`: scale ratio; default `1.33`
-- `lowercaseHeadings`: applies lowercase heading transform at the root; default `true`
-- `injectVars`: inline-inject computed CSS variables; default `true`
-- `as`: semantic wrapper tag such as `article`, `section`, `nav`, or `div`
-
-Use `className="typo-preset-site"` when you want the checked-in site preset. Use custom
-`baseSize`/`r` props when building a specimen, preview, or alternate scale.
-
-### 2. Headings
-
-`TypoHeading` is the generic heading primitive; `TypoH1` ... `TypoH6` are semantic
-wrappers around it.
+For React or Next.js, keep the server-rendered content inside a small client boundary. Scope measurement to that boundary after hydration. Key it by the document revision when the text changes.
 
 ```tsx
-<TypoH1>Primary page title</TypoH1>
-<TypoH2>Section heading</TypoH2>
-<TypoH3>Subsection heading</TypoH3>
-<TypoH4>Minor heading</TypoH4>
-<TypoH5>Eyebrow-like heading</TypoH5>
-<TypoH6>Body-sized heading</TypoH6>
-```
+"use client";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { typeset } from "@derklinke/brockmann/browser";
 
-How heading sizing works:
-
-- Brockmann computes seven internal scale steps: `0` ... `6`
-- semantic headings map onto those steps as `h1 -> 6`, `h2 -> 4`, `h3 -> 3`, `h4 -> 2`, `h5 -> 1`, `h6 -> 0`
-- `h6` intentionally sits at body size
-- top and bottom margins are derived from the computed heading size; package spacing is canonical
-- headings are lowercase by default through `--typo-heading-text-transform`, not per-component overrides
-
-If a page title or section heading must sit precisely on the baseline grid, opt into
-`snapToGridBottom`.
-
-```tsx
-<TypoH1 snapToGridBottom>Grid systems in graphic design</TypoH1>
-```
-
-This only adjusts bottom/baseline treatment. It does not remove normal heading top space.
-
-### 3. Running text
-
-`TypoBody` is the default paragraph primitive for longform editorial text.
-
-```tsx
-<TypoBody>
-    Brockmann keeps body copy at the configured base size and derives line height from
-    the system ratio.
-</TypoBody>
-```
-
-Behavior:
-
-- body size comes from `--typo-base-size`
-- line height comes from `--typo-body-line-height`
-- paragraph spacing comes from `--typo-paragraph-space`
-- max line length uses `--typo-measure` and defaults to `75%` unless the preset overrides it
-- body copy prefers browser-native editorial wrapping through `text-wrap: pretty`
-- hyphenation and hanging punctuation are enabled for prose-friendly wrapping
-- optical sizing and fallback metric normalization are enabled by default
-
-### 4. Small text
-
-Use `TypoCaption` for captions and secondary small text. Use `TypoMeta` for compact
-uppercase labels built on top of the caption sizing.
-
-```tsx
-<TypoCaption>Figure caption, note, or secondary context.</TypoCaption>
-<TypoCaption align="end">Right-aligned caption.</TypoCaption>
-<TypoMeta>Updated weekly</TypoMeta>
-```
-
-Behavior:
-
-- `TypoCaption` uses `--typo-caption-size` and `--typo-caption-line-height`
-- `TypoMeta` reuses caption metrics, adds uppercase treatment, and uses tabular lining figures for UI-facing numbers
-- `TypoCaption` supports `as="p" | "span" | "div" | "figcaption"`
-- `TypoMeta` supports `as="p" | "span" | "div" | "dt"`
-
-### 5. Lists
-
-`TypoList` and `TypoListItem` keep list spacing and copy metrics aligned with the body
-system.
-
-```tsx
-<TypoList>
-    <TypoListItem>Unordered item</TypoListItem>
-    <TypoListItem>Second item</TypoListItem>
-</TypoList>
-
-<TypoList ordered>
-    <TypoListItem>Ordered item</TypoListItem>
-    <TypoListItem>Second item</TypoListItem>
-</TypoList>
-```
-
-Behavior:
-
-- unordered lists default to `disc`
-- `ordered` switches the root element to `ol` and the marker style to decimal
-- list items inherit the body size and body line-height contract
-- left padding follows the baseline grid
-
-### 6. Link lists
-
-`TypoLinkList` and `TypoLinkListItem` provide the shared body-text link-list pattern for
-resource lists, notes indexes, sitemaps, and similar editorial inventories.
-
-```tsx
-<TypoLinkList>
-    <TypoLinkListItem href="/notes/dsp" indicator="[↗]">
-        Dynamic range compression
-    </TypoLinkListItem>
-    <TypoLinkListItem href="/notes/fft" indicator="[->]" active>
-        Fast Fourier transform
-    </TypoLinkListItem>
-</TypoLinkList>
-```
-
-Behavior:
-
-- list root removes bullets and marker gutter
-- item link uses body copy metrics, not editorial-link sizing
-- default state has no underline; hover/focus adds underline
-- `indicator` renders in a dedicated right-aligned track and defaults to `[↗]`
-- `active` sets `data-active="true"` and uses the heading color
-- `itemClassName`, `contentClassName`, and `indicatorClassName` allow route-level tuning without replacing the primitive
-
-### 7. Figures
-
-`TypoFigure` is the package-owned image and caption wrapper. Use it when the package
-should own spacing between media and text.
-
-```tsx
-<TypoFigure
-    src="/images/specimen.jpg"
-    alt="Typographic specimen"
-    caption="Caption text set in the shared small-text style."
-/>
-```
-
-Behavior:
-
-- figure block spacing uses `--typo-figure-space`
-- image width is fluid by default
-- caption spacing uses `--typo-caption-gap`
-- `captionClassName` and `imageClassName` let apps layer additional styling without replacing the primitive
-
-### 8. Editorial links
-
-`TypoEditorialLink` is the shared text-first link primitive for navigation and editorial
-metadata zones.
-
-```tsx
-<TypoEditorialLink href="/notes">Notes</TypoEditorialLink>
-<TypoEditorialLink href="/books" active>
-    Books
-</TypoEditorialLink>
-```
-
-Behavior:
-
-- default state has no underline
-- hover/focus adds underline
-- `active` sets `data-active="true"` and switches to the active color
-- `aria-current="page"` receives the same active styling
-- editorial links use tabular lining figures so dates and counters stay visually aligned
-
-### 9. Hostile strings
-
-When a surface needs to contain URLs, hashes, file names, or other hostile strings,
-opt into the shared containment helper instead of loosening the main prose primitives.
-
-```tsx
-<TypoBody>
-    Read the note at{" "}
-    <span className="typo-hostile-string">
-        /notes/really-long-pathnames-and-machine-generated-identifiers
-    </span>
-</TypoBody>
-```
-
-Behavior:
-
-- `typo-hostile-string` enables aggressive wrapping for non-editorial text
-- headings stay typography-first by default and no longer use arbitrary emergency breaks
-- progressive enhancement trims compact labels and captions when `text-box-trim` is supported, without collapsing navigation rhythm
-
-### Full specimen
-
-```tsx
-import {
-    TypoBody,
-    TypoCaption,
-    TypoEditorialLink,
-    TypoFigure,
-    TypoH1,
-    TypoH2,
-    TypoH3,
-    TypoH4,
-    TypoH5,
-    TypoH6,
-    TypoList,
-    TypoListItem,
-    TypoMeta,
-    TypoRoot,
-} from "@derklinke/brockmann";
-
-import "@derklinke/brockmann/styles/tokens.css";
-import "@derklinke/brockmann/styles/spacing.css";
-import "@derklinke/brockmann/styles/core.css";
-import "@derklinke/brockmann/styles/presets/site.css";
-
-export function TypoSpecimen() {
-    return (
-        <TypoRoot as="article" className="typo-preset-site">
-            <TypoMeta>Typography specimen</TypoMeta>
-            <TypoH1 snapToGridBottom>Heading level one</TypoH1>
-            <TypoBody>
-                Body copy carries the canonical editorial line-height, spacing, and wrapping
-                rules for Brockmann surfaces.
-            </TypoBody>
-
-            <TypoH2>Heading level two</TypoH2>
-            <TypoH3>Heading level three</TypoH3>
-            <TypoH4>Heading level four</TypoH4>
-            <TypoH5>Heading level five</TypoH5>
-            <TypoH6>Heading level six</TypoH6>
-
-            <TypoCaption>Caption style for supporting context.</TypoCaption>
-
-            <TypoList>
-                <TypoListItem>List item one</TypoListItem>
-                <TypoListItem>List item two</TypoListItem>
-            </TypoList>
-
-            <TypoFigure
-                src="/images/specimen.jpg"
-                alt="Specimen"
-                caption="Figures keep shared spacing and caption treatment."
-            />
-
-            <TypoEditorialLink href="/archive">Open archive</TypoEditorialLink>
-        </TypoRoot>
-    );
+export function Reading({ children }: { children: ReactNode }) {
+    const ref = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => typeset(ref.current!), []);
+    return <div ref={ref}>{children}</div>;
 }
 ```
 
-Rendered with the site preset:
+Use `<Reading key={slug}><Story /></Reading>`. The returned cleanup disconnects observers and restores original text nodes. Rerun after replacing content or switching themes. Width changes are observed. Fit static editorial text only. Keep live controls, changing counters and editors outside composed paragraphs. For a streamed section, mount its own boundary when it arrives without overlapping another observer. Do not rewrite React text before hydration.
 
-<p>
-  <img
-    src="./readme-assets/typo-specimen-page-1.png"
-    alt="Brockmann typography specimen showing a large headline with body copy and lower-level headings."
-    width="49%"
-  />
-  <img
-    src="./readme-assets/typo-specimen-page-2.png"
-    alt="Continuation of the Brockmann typography specimen showing lower-level headings, body copy, and a bullet list."
-    width="49%"
-  />
-</p>
+### First paint for static HTML and Astro
 
-## Defaults
+For server-rendered, non-hydrated pages, use the render gate instead of calling `typeset()` yourself. Preload the fonts you own. Mark critical links with `data-faces` containing CSS font shorthands separated by `|`. The scripts contain no consumer data. Apply your CSP nonce if required.
 
-- neutral text/font tokens live in `styles/tokens.css`
-- default Brockmann base size is `13px`
-- grid gutters default to `1 * baseline grid`
-- row-only grids default to a single column across breakpoints
-- computed type-scale metrics come from Brockmann math (`TypoRoot`/`createTypoConfig`) and the checked-in site preset CSS is generated from that same source of truth
-- the visual heading scale uses seven internal steps (`0`…`6`) for six semantic headings, so `h6` sits at body size and `h1`…`h5` each skip one visual step
-- heading baseline snapping is opt-in via `snapToGridBottom`
-- headings lowercase by default and can be disabled globally via `lowercaseHeadings={false}` on `TypoRoot`
-- the grid debug runtime owns overlay state, persistence, and toggle synchronization
-- `TypoFigure` is the shared figure/image wrapper for package-owned spacing
-- `TypoCaption` is the shared small-text/caption primitive; alignment stays opt-in
-- `TypoMeta` is the shared compact uppercase metadata label primitive
-- `TypoEditorialLink` is the shared text-first editorial/navigation link primitive
-- `TypoBody`, `TypoList`, and `TypoFigure` default to `max-width: var(--typo-measure, 75%)`
-
-## Presets and headless helpers
-
-Use generated preset CSS when you want stable checked-in metrics:
-
-```tsx
-import "@derklinke/brockmann/styles/presets/site.css";
-
-<TypoRoot className="typo-preset-site">{/* ... */}</TypoRoot>;
+```astro
+---
+import "@derklinke/brockmann/styles.css";
+import { headScript, bodyScript } from "@derklinke/brockmann/paint";
+---
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <script>
+            import { startTypography } from "@derklinke/brockmann/browser";
+            startTypography();
+        </script>
+        <script is:inline type="module" id="type-ready" blocking="render" set:html={headScript}></script>
+    </head>
+    <body>
+        <script is:inline set:html={bodyScript}></script>
+        <main data-typo-root data-brockmann-rhythm="">
+            <p class="typo-body">The path turns east at the bridge.</p>
+        </main>
+    </body>
+</html>
 ```
 
-Use runtime config helpers when you need dynamic values or non-React integration:
+Keep this order. The first module registers the fitter. The inline module waits for declared faces and signals it. The first body script releases the fallback after about 120 ms if the module or fonts are late. Content stays visible without JavaScript. Slow fonts can still cause a later refit. The `brockmann:ready` document event carries the standalone `observeRag` function from `/rag` for separately managed samples.
 
-```ts
-import {
-    createTypoConfig,
-    getTypoVarMap,
-    renderTypoPresetVarsCss,
-    serializeTypoVars,
-} from "@derklinke/brockmann";
+## Theme
 
-const config = createTypoConfig({
-    baseSize: 16,
-    r: 1.25,
-    lowercaseHeadings: false,
-});
+Load one brand stylesheet after Brockmann. Set these custom properties on `:root` so inherited aliases resolve together. Supply your own licensed faces and weights. The defaults use Helvetica, Arial and sans-serif for reading and headings, plus a local monospace stack for code. No font files ship.
 
-const vars = getTypoVarMap(config);
-const inlineStyle = serializeTypoVars(config);
+```css
+:root {
+    --brockmann-font-body: "Example Sans", Arial, sans-serif;
+    --brockmann-font-heading: var(--brockmann-font-body);
+    --brockmann-font-label: var(--brockmann-font-body);
+    --brockmann-font-meta: "Example Mono", monospace;
+    --brockmann-font-code: var(--brockmann-font-body);
+    --brockmann-weight-body: 300;
+    --brockmann-weight-control: 500;
+    --brockmann-weight-label: 500;
+    --brockmann-weight-meta: 400;
+    --brockmann-weight-heading: 700;
+    --brockmann-label-case: lowercase;
+    --brockmann-heading-case: none;
+    --brockmann-foreground: #232738;
+    --brockmann-heading: #212959;
+    --brockmann-muted: #56586b;
+    --brockmann-accent: #9c253f;
+    --brockmann-accent-contrast: white;
+    --brockmann-background: #fffaf0;
+    --brockmann-surface: #f5ebdf;
+    --brockmann-focus: #0948c2;
+    --brockmann-boundary: #727387;
+}
+```
+
+The app owns the page background, focus outline, boundaries and filled controls. Use the corresponding tokens there. Body, heading, muted text, links and code surfaces consume their tokens directly. Use `.typo-nav` for navigation labels, `TypoMeta` for uppercase metadata, `.typo-control` on a native control and `.typo-url` for a literal address. Metadata inherits the label family and weight unless you set the two meta tokens. Code and URLs preserve case. A caption uses the reading face. Add `.typo-caption-row` when a caption occupies a full grid row. Use `<TypoH1 className="typo-display">` for a large title or `typo-poster` for short poster lettering. Both work on any heading level. They use steps 10 and 12 (149 and 233 px by default), switching to steps 7 and 8 of the narrow scale at 48rem. These are ceilings. The browser module measures the longest unbreakable run in the actual column and steps down the scale until it fits or reaches the base size. Very long strings can still wrap. The `typo-compact`, `typo-small` and `typo-micro` classes use steps 0, −½ and −2.
+
+## Scale and grid
+
+Set the scale once at the document boundary. A bare `TypoRoot` uses the same values as the CSS preset. To generate a different scale for an entire site, emit the following CSS after the default sheet at build time and use `<TypoRoot injectVars={false}>` to inherit it.
+
+```js
+import { renderTypoPresetVarsCss } from "@derklinke/brockmann/core";
+
 const css = renderTypoPresetVarsCss({
-    selector: ".typo-preset-specimen",
-    config: { baseSize: 16, r: 1.25, lowercaseHeadings: false },
+    selector: ":root",
+    config: { baseSize: 15, r: 1.2, lowercaseHeadings: false },
 });
 ```
 
-`TypoRoot` already does this inline variable injection by default. Reach for the headless
-helpers only when React is not the right integration layer.
+Change both inputs through the generator. Setting only two CSS properties leaves the other generated values unchanged. The base must be positive and the ratio greater than one.
 
-## Current rules
+| Measure | Rule | Default |
+| --- | --- | --- |
+| Step n | base × ratioⁿ | 16 px at step 0 |
+| Reading size | step ½ | 17.89 px |
+| Baseline and both gutters | step 2 | 25 px |
+| Small unit | baseline ÷ 8 | 3.125 px |
+| Caption and metadata | step −1, leading rounded up from base to eighths | 12.8 / 18.75 px |
+| Heading levels 1–6 | steps 6, 4, 3, 2, 1, 0 | 61.04 to 16 px |
+| Medium and large space | 4 and 8 rows | 100 and 200 px |
 
-- package math is the source of truth for type metrics; do not hand-edit generated preset numbers
-- generated site preset CSS carries the default site metrics, while `TypoRoot` still supports inline var injection for dynamic/specimen cases
-- the static site preset should prefer generated CSS over app-level root style injection
-- heading top margins are canonical package behavior and must not be zeroed by default package selectors
-- snapped headings only change bottom/baseline treatment; snapping must not change heading top spacing
-- Brockmann heading text-transform defaults to lowercase at the root config level, not via per-heading overrides
-- grid debug state is owned by the runtime and stays synchronized across overlay rendering and toggle UI
-- grid/layout helpers normalize inline style keys to valid CSS property names before serialization
+Headings use half-row leading rounded up, whole-row space above and half a row below. At widths up to 48rem the heading ratio is ratio³⁄⁴. The browser measures the actual font baseline and reserves the remaining part of a row. Use `snapToGridBottom` for a title whose last line should sit on its final grid line.
 
-## Source layout
+- `Grid` starts with one column and switches to five at 48rem. Set `columns={{ base: 2, md: 6 }}` for another composition. `rowsOnly` makes a single stack. A nested `subgrid` inherits the parent tracks on wide screens.
+- `Grid.Item` (also `GridItem`) accepts `columnStart`, `columnSpan`, `rowStart` and `rowSpan`. Use a number or a responsive object. Column span also accepts `"full"`. Row spans count CSS tracks, not text baselines.
+- `Spacer` reserves one row by default. `MediumSpace` and `LargeSpace` span all columns. Between grid items, the two adjacent gutters bring the total to six and ten rows.
+- Give `TypoImage` and `TypoFigure` intrinsic width, height and alt text. At a fixed column width, `imageRows(height, baseline)` compares the two nearest whole-row frames and retains the larger fraction of the image. The frame uses centered cover cropping. Dimensions reserve the frame before lazy loading.
+- For variable-height content, use `<div className="brockmann-block"><section>…</section></div>` inside the rhythm origin. Put borders, minimum heights and viewport sizing on the section. The auto-height wrapper adds the missing fraction of a row after its child and updates when it resizes. It can also wrap a control or card. Mount `typeset` on an ancestor.
+- For a vertically centered stack, give a height or minimum height to a `brockmann-center` grid with one margin-free wrapper child. Place its top edge on the grid. Brockmann rounds the space above the child to the nearest row, recalculating when either box changes. For a viewport section, wrap the whole center in `brockmann-block` to align the next section too.
+- Wrap arbitrary embeds in `.typo-media`. CSS `calc-size()` rounds supported auto-sized blocks up to the next row where available. Browsers without it keep natural height. Display math uses KaTeX struts for alignment. Load KaTeX styles and fonts in your app.
 
-- `src/typo`: typography components and token math
-- `src/grid`: grid components, shared placement helpers, and debug runtime internals
-- `src/rehype`: markdown-to-Brockmann class mapping
+## Other entry points
 
-## React/SSR and bundle guidance
+- The root exports React components, including `TypoH1`–`TypoH6`, `TypoLead`, `TypoCaption`, `TypoList` and `TypoListItem`, `TypoLinkList`, `TypoCodeBlock` and the `TypoTable` family. The host implements clipboard actions.
+- `/core` exposes the scale and grid helpers without React. For templates, combine `getGridContainerClassName`, `getGridContainerDataAttributes` and `serializeGridStyle(getGridContainerStyle(options))`. For items use `getGridItemClassName` and `serializeGridStyle(getGridItemStyle(options))`.
+- `/rehype` exports `rehypeTypoClasses`. Add it to `markdown.rehypePlugins` in Astro or call `processor.use(rehypeTypoClasses)` after converting Markdown to HTML nodes. Wrap the rendered HTML in a typography root. For static HTML that bypasses rehype, `data-markdown-root` lets `typeset` add missing paragraph, table and code block markup before measurement. Those structural upgrades persist after cleanup.
+- `/rag` exports `observeRag(root)` for line fitting alone. Keep ordinary spaces in prose. The fitter skips controls, authored breaks and rich embeds. It preserves inline links and falls back to browser wrapping on overflow. Phrase penalties and optional caption hyphenation target English.
 
-- the React components (`Grid`, `Grid.Item`, `TypoRoot`, `Typo*`) are small, forward-ref-enabled
-  primitives intended to compose cleanly with app code
-- for non-React or server-rendered environments (Astro, script templates), prefer the headless
-  helpers such as `getGridContainerStyle`, `getGridItemStyle`, and `getTypoVarMap` to avoid
-  bringing `react` into routes that do not need it
-- `TypoRoot` computes deterministic CSS custom properties from its config; it is safe to
-  render on the server without hydration flicker as long as the same props are used on the client
-- the published npm package exposes both the React surface (`@derklinke/brockmann`) and CSS
-  entrypoints under `@derklinke/brockmann/styles/*` for tree-shakable consumption
+## Migrating from 1.4
 
-## Release
+1. Install the release archive. Replace the individual CSS imports with `@derklinke/brockmann/styles.css`. Tailwind 4 projects using legacy RAL and spacing utilities can additionally import `/styles/tailwind.css` and `/styles/spacing.css`.
+2. The React default changed from 13 and 1.33 to 16 and 1.25. Pass the former pair through the generator to retain the old scale inputs. Layout rules changed too, including row-based gutters and the new heading steps. Review breaks and remove local margin corrections.
+3. Replace source paths with the public entries above. Mark the rhythm origin, add the browser lifecycle once and give images dimensions. Replace fixed gaps with grid tracks and spacers. Use brand tokens in place of application chart colors.
 
-- the repository resolves source files directly so the website can keep using it as a live workspace/submodule
-- `npm test` builds the publishable `dist` package and runs the unit suite
-- pushes to `main` trigger semantic-release, GitHub releases, and npm publish with provenance from `dist`
+## Development and license
+
+Run `npm ci`, `npm test` and `npm run pack:check` in the standalone checkout. Build regenerates `styles/presets/site.css`. Edit the template and scale implementation, then commit the generated file. Pack only with `npm pack ./dist`. The manual publish workflow verifies a tagged build against its GitHub release archive before attempting npm trusted publishing.
+
+Brockmann is MIT licensed. Its rag engine directly adapts Jean Chen’s [Good Rag 0.4.2](https://www.npmjs.com/package/good-rag/v/0.4.2), copyright 2026 Jean Chen. The phrase penalties and dynamic programming solver come from `goodrag.js`. Brockmann measures unwrapped DOM ranges, fits to one column edge with 1.5 px of safety, restores original nodes on cleanup and schedules nearby text as the viewport changes. It loads the upstream Liang hyphenator and US English TeX patterns separately. See [the adaptation notes](https://github.com/derKlinke/brockmann/tree/v2.0.0/src/vendor/good-rag) and the distributed `GOOD-RAG.md` and `LICENSE.good-rag`. Preserve both the MIT notice and Gerard D.C. Kuiken’s 1990, 2004 and 2005 pattern notice when redistributing.

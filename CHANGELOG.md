@@ -1,3 +1,7 @@
+# 2.0.0 (2026-12-19)
+
+The default scale now matches klinke.studio (16, 1.25). The standalone stylesheet, browser lifecycle, React components and framework-independent grid helpers share the same preset. This release adds baseline calibration, one-row gutters, image fitting, tables, brand tokens and an adaptation of Jean Chen’s Good Rag 0.4.2. See the README for migration and licensing details.
+
 # [1.4.0](https://github.com/derKlinke/brockmann/compare/v1.3.2...v1.4.0) (2026-03-29)
 
 

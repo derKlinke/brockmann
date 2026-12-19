@@ -36,8 +36,54 @@ export function rehypeTypoClasses(): (tree: unknown) => void {
                 addClasses(node, ["typo-figure"]);
             }
 
+            if (node.tagName === "table") {
+                addClasses(node, ["typo-table"]);
+
+                if (parent?.tagName !== "div" || !hasClass(parent, "typo-table-scroll")) {
+                    parent.children[index] = {
+                        type: "element",
+                        tagName: "div",
+                        properties: {
+                            className: ["typo-table-scroll"],
+                            class: "typo-table-scroll",
+                        },
+                        children: [node],
+                    };
+                }
+            }
+
+            if (node.tagName === "thead") {
+                addClasses(node, ["typo-table-header"]);
+            }
+
+            if (node.tagName === "tbody") {
+                addClasses(node, ["typo-table-body"]);
+            }
+
+            if (node.tagName === "tfoot") {
+                addClasses(node, ["typo-table-footer"]);
+            }
+
+            if (node.tagName === "tr") {
+                addClasses(node, ["typo-table-row"]);
+            }
+
+            if (node.tagName === "th") {
+                addClasses(node, ["typo-table-head"]);
+            }
+
+            if (node.tagName === "td") {
+                addClasses(node, ["typo-table-cell"]);
+            }
+
+            if (node.tagName === "caption" && parent?.tagName === "table") {
+                addClasses(node, ["typo-caption", "typo-table-caption"]);
+            }
+
             if (node.tagName === "img" && parent?.tagName === "figure") {
                 addClasses(node, ["typo-figure-image"]);
+            } else if (node.tagName === "img" && parent?.tagName === "p" && parent.children.length === 1) {
+                addClasses(node, ["typo-image"]);
             }
 
             if (node.tagName === "figcaption") {
@@ -152,9 +198,7 @@ function addClasses(node: any, classes: string[]): void {
 }
 
 function hasClass(node: any, className: string): boolean {
-    return normalizeClassName(node?.properties?.className ?? node?.properties?.class).includes(
-        className
-    );
+    return normalizeClassName(node?.properties?.className ?? node?.properties?.class).includes(className);
 }
 
 function setDataAttribute(node: any, name: string, value: string): void {
