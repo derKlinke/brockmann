@@ -1,3 +1,6 @@
+import { rowRemainder } from "./typo/block";
+import { observeDisplay } from "./typo/display";
+
 /** Static inline scripts for server templates. See README for placement and CSP. */
 export const headScript = `const faces = Array.from(document.querySelectorAll("link[data-faces]")).flatMap((link) =>
     link.dataset.faces.split("|")
@@ -29,3 +32,6 @@ export const bodyScript = `// Asynchronous font loads can outlast native render 
         );
     }
 }`;
+
+/** Run immediately after SSR display headings, before hydration. */
+export const displayScript: string = `(${observeDisplay.toString()})(document, ${rowRemainder.toString()});`;

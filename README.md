@@ -66,6 +66,16 @@ export function Reading({ children }: { children: ReactNode }) {
 
 Use `<Reading key={slug}><Story /></Reading>`. The returned cleanup disconnects observers and restores original text nodes. Rerun after replacing content or switching themes. Width changes are observed. Fit static editorial text only. Keep live controls, changing counters and editors outside composed paragraphs. For a streamed section, mount its own boundary when it arrives without overlapping another observer. Do not rewrite React text before hydration.
 
+### Display titles before React hydration
+
+If a large title wraps before hydration, import `displayScript` from `@derklinke/brockmann/paint` in the server layout. Render the following inline script immediately after the server-rendered titles, in the same streamed segment. Load the stylesheet and preload the display face first.
+
+```tsx
+<script nonce={nonce} dangerouslySetInnerHTML={{ __html: displayScript }} />
+```
+
+The script measures only display and poster titles already present. Temporary zero-duration effects reserve the fitted size and remaining row space while preserving React’s attributes and text nodes. The normal `typeset` call takes over on mount. This cannot prevent a shift from a late stylesheet, a different fallback font or a title that painted before its script arrived.
+
 ### First paint for static HTML and Astro
 
 For server-rendered, non-hydrated pages, use the render gate instead of calling `typeset()` yourself. Preload the fonts you own. Mark critical links with `data-faces` containing CSS font shorthands separated by `|`. The scripts contain no consumer data. Apply your CSP nonce if required.

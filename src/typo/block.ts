@@ -1,3 +1,8 @@
+/** Ignore subpixel layout noise at exact multiples of the baseline. */
+export function rowRemainder(height: number, row: number, tolerance = 0.1) {
+    return Math.max(0, Math.ceil((height - tolerance) / row) * row - height);
+}
+
 /** Fill the last partial row of an auto-height wrapper, leaving its children untouched. */
 export function observeBlocks(root: HTMLElement) {
     const blocks = Array.from(root.querySelectorAll<HTMLElement>(".brockmann-block"));
@@ -7,7 +12,7 @@ export function observeBlocks(root: HTMLElement) {
     function measure(block: HTMLElement, height: number) {
         const row = parseFloat(getComputedStyle(block).getPropertyValue("--typo-baseline-grid"));
         if (!(row > 0)) return;
-        const remainder = Math.max(0, Math.ceil((height - 0.01) / row) * row - height);
+        const remainder = rowRemainder(height, row, 0.01);
         return () => block.style.setProperty("--brockmann-remainder", remainder + "px");
     }
 

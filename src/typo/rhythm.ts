@@ -1,4 +1,4 @@
-import { observeBlocks, observeCenters } from "./block";
+import { observeBlocks, observeCenters, rowRemainder } from "./block";
 import { observeImages } from "./image";
 
 /** Measure each face once. Keep probes outside composed text so line breaks and selections survive. */
@@ -39,7 +39,7 @@ export function observeRhythm(root: HTMLElement = document.body) {
         const leading = parseFloat(css.lineHeight);
         if (!b || !leading) return;
         const block = height + parseFloat(css.marginBottom);
-        const extra = Math.max(0, Math.ceil((block - 0.1) / b) * b - block);
+        const extra = rowRemainder(block, b);
         const ink = height - leading + phase(css);
         // A bottom-aligned title ends on the last grid line inside its box.
         // Different font ascents can put the nearest line a whole row earlier.

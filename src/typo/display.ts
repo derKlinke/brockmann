@@ -1,5 +1,5 @@
 /** Keep display words whole by descending the active scale within their actual column. */
-export function observeDisplay(root: ParentNode) {
+export function observeDisplay(root: ParentNode, prepaint?: (height: number, row: number) => number) {
     const headings = root.querySelectorAll<HTMLElement>(
         ".typo-heading:is(.typo-display, .typo-poster):not([data-typo-rag=off] *)"
     );
@@ -43,11 +43,31 @@ export function observeDisplay(root: ParentNode) {
             size = Math.max(base, size / ratio);
         }
         probe.remove();
-        heading.style.setProperty("--typo-display-fit", size + "px");
+        // A zero-duration effect leaves React's server attributes and text untouched.
+        const id = "brockmann-prepaint";
+        for (const effect of heading.getAnimations()) {
+            if (effect.id === id) effect.cancel();
+        }
+        if (prepaint) {
+            const options = { id, duration: 0, fill: "forwards" } as const;
+            if (size < max) heading.animate({ fontSize: size + "px" }, options);
+            const row = parseFloat(css.getPropertyValue("--typo-baseline-grid"));
+            if (row > 0 && heading.closest('[data-brockmann-rhythm=""]')) {
+                const height = heading.getBoundingClientRect().height + parseFloat(css.marginBottom);
+                const extra = prepaint(height, row);
+                if (extra) heading.animate({ paddingBottom: extra + "px" }, options);
+            }
+        } else {
+            heading.style.setProperty("--typo-display-fit", size + "px");
+        }
     }
     function refresh() {
         previous.clear();
         headings.forEach(fit);
+    }
+    if (prepaint) {
+        refresh();
+        return () => {};
     }
     const observer = new ResizeObserver((entries) => entries.forEach(({ target }) => fit(target as HTMLElement)));
     headings.forEach((heading) => {
