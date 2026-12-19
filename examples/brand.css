@@ -1,0 +1,30 @@
+:root {
+    --brockmann-font-body: Georgia, serif;
+    --brockmann-font-heading: Arial, sans-serif;
+    --brockmann-font-label: "Courier New", monospace;
+    --brockmann-font-code: var(--brockmann-font-body);
+    --brockmann-weight-body: 400;
+    --brockmann-weight-heading: 700;
+    --brockmann-weight-control: 500;
+    --brockmann-weight-label: 700;
+    --brockmann-heading-case: none;
+    --brockmann-label-case: uppercase;
+    --brockmann-foreground: #232738;
+    --brockmann-heading: #212959;
+    --brockmann-muted: #56586b;
+    --brockmann-accent: #9c253f;
+    --brockmann-accent-contrast: white;
+    --brockmann-background: #fffaf0;
+    --brockmann-surface: #f5ebdf;
+    --brockmann-focus: #0948c2;
+    --brockmann-boundary: #727387;
+}
+
+body {
+    background: var(--brockmann-background);
+    color: var(--brockmann-foreground);
+}
+
+:focus-visible {
+    outline-color: var(--brockmann-focus);
+}

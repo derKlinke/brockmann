@@ -15,6 +15,7 @@ export interface TypoHeadingMetrics {
 export interface TypoConfig extends TypoBaseConfig {
     alpha: number;
     lambda: number;
+    mobileHeadingR: number;
     bodyLineHeight: number;
     baselineGrid: number;
     paragraphSpace: number;
@@ -31,14 +32,16 @@ export interface TypoConfig extends TypoBaseConfig {
     lowercaseHeadings: boolean;
     steps: Record<0 | 1 | 2 | 3 | 4 | 5 | 6, number>;
     headings: Record<TypoHeadingLevel, TypoHeadingMetrics>;
+    mobileHeadings: Record<TypoHeadingLevel, TypoHeadingMetrics>;
     vars: Record<string, string>;
 }
 
-export const DEFAULT_TYPO_BASE_SIZE = 13;
-export const DEFAULT_TYPO_R = 1.33;
+export const DEFAULT_TYPO_BASE_SIZE = 16;
+export const DEFAULT_TYPO_R = 1.25;
 export const DEFAULT_LOWERCASE_HEADINGS = true;
 export const DEFAULT_GRID_GUTTER_MULTIPLIER = 1;
 export const DEFAULT_GRID_GUTTER_WIDE_MULTIPLIER = 1;
+export const DEFAULT_MOBILE_HEADING_SCALE_FACTOR = 0.75;
 
 const headingStepByLevel: Record<TypoHeadingLevel, 0 | 1 | 2 | 3 | 4 | 5 | 6> = {
     1: 6,
@@ -54,51 +57,45 @@ export function createTypoConfig({
     r,
     lowercaseHeadings = DEFAULT_LOWERCASE_HEADINGS,
 }: TypoBaseConfig): TypoConfig {
+    if (!(baseSize > 0 && r > 1 && Number.isFinite(baseSize * r ** 12))) {
+        throw new RangeError("Expected a positive base size and a finite ratio greater than one.");
+    }
     const alpha = 1 / r;
     const lambda = 1 / r;
+    const mobileHeadingR = getMobileHeadingR(r);
     const bodyLineHeight = baseSize * r ** 2;
     const baselineGrid = bodyLineHeight;
-    const paragraphSpace = alpha * baselineGrid;
+    const paragraphSpace = baselineGrid;
+    const unit = baselineGrid / 8;
     const captionSize = baseSize / r;
-    const steps = {
-        0: baseSize,
-        1: baseSize * r,
-        2: baseSize * r ** 2,
-        3: baseSize * r ** 3,
-        4: baseSize * r ** 4,
-        5: baseSize * r ** 5,
-        6: baseSize * r ** 6,
-    };
-    const headings = {
-        1: createHeadingMetrics(1, steps, lambda),
-        2: createHeadingMetrics(2, steps, lambda),
-        3: createHeadingMetrics(3, steps, lambda),
-        4: createHeadingMetrics(4, steps, lambda),
-        5: createHeadingMetrics(5, steps, lambda),
-        6: createHeadingMetrics(6, steps, lambda),
-    };
+    const captionLeading = smallLeading(captionSize, r, unit);
+    const steps = createTypoSteps(baseSize, r);
+    const headings = createHeadingMetricMap(steps, baselineGrid);
+    const mobileHeadings = createHeadingMetricMap(createTypoSteps(baseSize, mobileHeadingR), baselineGrid);
 
     const config = {
         baseSize,
         r,
         alpha,
         lambda,
+        mobileHeadingR,
         bodyLineHeight,
         baselineGrid,
         paragraphSpace,
         figureSpace: paragraphSpace * 2,
-        captionGap: paragraphSpace / r,
+        captionGap: baselineGrid / 2,
         captionSize,
-        captionLineHeight: baseSize,
+        captionLineHeight: captionLeading,
         metaSize: captionSize,
-        metaLineHeight: baseSize,
+        metaLineHeight: captionLeading,
         editorialLinkSize: captionSize,
-        editorialLinkLineHeight: baseSize,
+        editorialLinkLineHeight: captionLeading,
         gridGutterMultiplier: DEFAULT_GRID_GUTTER_MULTIPLIER,
         gridGutterWideMultiplier: DEFAULT_GRID_GUTTER_WIDE_MULTIPLIER,
         lowercaseHeadings,
         steps,
         headings,
+        mobileHeadings,
         vars: {},
     } satisfies TypoConfig;
 
@@ -128,10 +125,17 @@ export function formatTypoValue(value: number): string {
         .replace(/(\.\d)0$/, "$1");
 }
 
+function smallLeading(size: number, ratio: number, unit: number) {
+    return unit * Math.ceil((size * ratio) / unit - 1e-9);
+}
+
 function buildTypoVarMap(config: Omit<TypoConfig, "vars"> | TypoConfig): Record<string, string> {
     const vars: Record<string, string> = {
+        "--brockmann-space-step": `${config.baselineGrid / 8}px`,
         "--typo-base-size": `${config.baseSize}px`,
+        "--typo-prose-size": `${config.baseSize * Math.sqrt(config.r)}px`,
         "--typo-r": `${config.r}`,
+        "--typo-heading-r-mobile": `${config.mobileHeadingR}`,
         "--typo-alpha": `${config.alpha}`,
         "--typo-lambda": `${config.lambda}`,
         "--typo-body-line-height": `${config.bodyLineHeight}px`,
@@ -157,11 +161,32 @@ function buildTypoVarMap(config: Omit<TypoConfig, "vars"> | TypoConfig): Record<
         "--typo-step-6": `${config.steps[6]}px`,
     };
 
+    for (const [role, step] of [
+        ["small", -0.5],
+        ["micro", -2],
+    ] as const) {
+        const size = config.baseSize * config.r ** step;
+        vars[`--typo-${role}-size`] = size + "px";
+        vars[`--typo-${role}-leading`] = smallLeading(size, config.r, config.baselineGrid / 8) + "px";
+    }
+
+    for (const [role, wide, narrow] of [
+        ["display", 10, 7],
+        ["poster", 12, 8],
+    ] as const) {
+        vars[`--typo-${role}-size`] = config.baseSize * config.r ** wide + "px";
+        vars[`--typo-${role}-size-mobile`] = config.baseSize * config.mobileHeadingR ** narrow + "px";
+    }
+
     for (const level of [1, 2, 3, 4, 5, 6] as const) {
         const heading = config.headings[level];
+        const mobileHeading = config.mobileHeadings[level];
         vars[`--typo-heading-${level}-size`] = `${heading.size}px`;
         vars[`--typo-heading-${level}-top`] = `${heading.top}px`;
         vars[`--typo-heading-${level}-bottom`] = `${heading.bottom}px`;
+        vars[`--typo-heading-${level}-size-mobile`] = `${mobileHeading.size}px`;
+        vars[`--typo-heading-${level}-top-mobile`] = `${mobileHeading.top}px`;
+        vars[`--typo-heading-${level}-bottom-mobile`] = `${mobileHeading.bottom}px`;
     }
 
     return vars;
@@ -170,13 +195,43 @@ function buildTypoVarMap(config: Omit<TypoConfig, "vars"> | TypoConfig): Record<
 function createHeadingMetrics(
     level: TypoHeadingLevel,
     steps: TypoConfig["steps"],
-    lambda: number
+    baseline: number
 ): TypoHeadingMetrics {
     const size = steps[headingStepByLevel[level]];
 
     return {
         size,
-        top: 2 * lambda * size,
-        bottom: 4 * Math.log(size),
+        top: baseline * Math.ceil(size / baseline - 1e-9),
+        bottom: baseline / 2,
     };
+}
+
+function createTypoSteps(baseSize: number, r: number): TypoConfig["steps"] {
+    return {
+        0: baseSize,
+        1: baseSize * r,
+        2: baseSize * r ** 2,
+        3: baseSize * r ** 3,
+        4: baseSize * r ** 4,
+        5: baseSize * r ** 5,
+        6: baseSize * r ** 6,
+    };
+}
+
+function createHeadingMetricMap(
+    steps: TypoConfig["steps"],
+    baseline: number
+): Record<TypoHeadingLevel, TypoHeadingMetrics> {
+    return {
+        1: createHeadingMetrics(1, steps, baseline),
+        2: createHeadingMetrics(2, steps, baseline),
+        3: createHeadingMetrics(3, steps, baseline),
+        4: createHeadingMetrics(4, steps, baseline),
+        5: createHeadingMetrics(5, steps, baseline),
+        6: createHeadingMetrics(6, steps, baseline),
+    };
+}
+
+function getMobileHeadingR(r: number): number {
+    return r ** DEFAULT_MOBILE_HEADING_SCALE_FACTOR;
 }

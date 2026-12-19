@@ -1,16 +1,26 @@
 :root,
 .typo-preset-site {
-    --typo-body-color: var(--ral-8022);
-    --typo-heading-color: var(--ral-9005);
-    --typo-caption-color: var(--ral-9007);
-    --typo-meta-color: var(--ral-9007);
-    --typo-link-color: var(--chart-2);
-    --typo-link-visited-color: var(--chart-1);
-    --typo-link-hover-color: var(--chart-3);
-    --typo-editorial-link-color: var(--ral-9007);
-    --typo-editorial-link-hover-color: var(--ral-9005);
-    --typo-editorial-link-active-color: var(--ral-9005);
-    --typo-font-body: var(--body-font);
-    --typo-font-heading: var(--heading-font);
+    --typo-body-color: var(--brockmann-foreground);
+    --typo-heading-color: var(--brockmann-heading);
+    --typo-caption-color: var(--brockmann-muted);
+    --typo-meta-color: var(--brockmann-muted);
+    --typo-link-color: var(--brockmann-accent);
+    --typo-link-visited-color: var(--brockmann-foreground);
+    --typo-link-hover-color: var(--brockmann-heading);
+    --typo-editorial-link-color: var(--brockmann-muted);
+    --typo-editorial-link-hover-color: var(--brockmann-heading);
+    --typo-editorial-link-active-color: var(--brockmann-heading);
+    --typo-font-body: var(--brockmann-font-body);
+    --typo-font-heading: var(--brockmann-font-heading);
+    --typo-prose-measure: 100%;
     --typo-measure: 100%;
+}
+
+article.typo-preset-site {
+    font-size: var(--typo-prose-size);
+}
+
+:is(.typo-body, .typo-list-item) {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }

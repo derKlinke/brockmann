@@ -102,9 +102,9 @@ export function getGridItemStyle(options: GridItemOptions): Record<string, Style
     const rowStart = normalizeResponsive(options.rowStart);
     const rowSpan = normalizeResponsive(options.rowSpan);
     const columnBase = formatGridPlacement(columnStart.base, columnSpan.base);
-    const columnMd = formatGridPlacement(columnStart.md, columnSpan.md);
+    const columnMd = formatGridPlacement(columnStart.md ?? columnStart.base, columnSpan.md ?? columnSpan.base);
     const rowBase = formatGridPlacement(rowStart.base, rowSpan.base);
-    const rowMd = formatGridPlacement(rowStart.md, rowSpan.md);
+    const rowMd = formatGridPlacement(rowStart.md ?? rowStart.base, rowSpan.md ?? rowSpan.base);
     const isResponsive =
         isResponsiveValue(options.columnStart) ||
         isResponsiveValue(options.columnSpan) ||
@@ -125,10 +125,7 @@ export function getGridItemStyle(options: GridItemOptions): Record<string, Style
     return style;
 }
 
-function formatGridPlacement(
-    lineStart?: GridLine,
-    span?: number | GridSpan
-): string | undefined {
+function formatGridPlacement(lineStart?: GridLine, span?: number | GridSpan): string | undefined {
     if (span === "full") return "1 / -1";
     if (lineStart == null && span == null) return undefined;
     if (lineStart != null && span != null) return `${lineStart} / span ${span}`;
@@ -152,4 +149,16 @@ function isResponsiveValue<T>(value?: ResponsiveValue<T>): boolean {
 
 function joinClassNames(...values: Array<string | undefined>): string {
     return values.filter(Boolean).join(" ");
+}
+
+export function serializeGridStyle(styles: Record<string, string | number>): string {
+    return Object.entries(styles)
+        .map(([key, value]) => `${toCssPropertyName(key)}: ${value}`)
+        .join("; ");
+}
+
+function toCssPropertyName(key: string): string {
+    return key.replace(/[A-Z]/g, function toKebabCase(character) {
+        return `-${character.toLowerCase()}`;
+    });
 }

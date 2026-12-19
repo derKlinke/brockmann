@@ -1,4 +1,35 @@
+body[data-type-pending] {
+    visibility: hidden;
+}
+
+:where([data-typo-root], [data-typo-root] *) {
+    box-sizing: border-box;
+}
+
+.typo-control {
+    font-family: var(--typo-font-body);
+    font-size: var(--typo-base-size);
+    font-weight: var(--brockmann-weight-control, var(--brockmann-weight-body));
+    line-height: var(--typo-baseline-grid);
+}
+
+.typo-url,
+.typo-inline-code,
+.typo-code-block-code {
+    text-transform: none;
+}
+
+.typo-url {
+    font-family: var(--typo-font-body);
+    overflow-wrap: anywhere;
+}
+
+.typo-root[data-brockmann-rhythm] {
+    display: flow-root;
+}
+
 [data-typo-root] {
+    font-weight: var(--brockmann-weight-body);
     color: var(--typo-body-color, currentColor);
     font-family: var(--typo-font-body, inherit);
     font-size-adjust: var(--typo-font-size-adjust-body, var(--brockmann-font-size-adjust-body, from-font));
@@ -6,11 +37,11 @@
 }
 
 [data-typo-root] > :first-child:not(.typo-heading) {
-    @apply b-mt-0;
+    margin-top: 0;
 }
 
 [data-typo-root] > :last-child {
-    @apply b-mb-0;
+    margin-bottom: 0;
 }
 
 [data-typo-root] a {
@@ -31,37 +62,73 @@
     --typo-heading-size: var(--typo-heading-1-size);
     --typo-heading-top: var(--typo-heading-1-top);
     --typo-heading-bottom: var(--typo-heading-1-bottom);
+    --typo-heading-size-mobile: var(--typo-heading-1-size-mobile);
+    --typo-heading-top-mobile: var(--typo-heading-1-top-mobile);
+    --typo-heading-bottom-mobile: var(--typo-heading-1-bottom-mobile);
 }
 
 .typo-heading-2 {
     --typo-heading-size: var(--typo-heading-2-size);
     --typo-heading-top: var(--typo-heading-2-top);
     --typo-heading-bottom: var(--typo-heading-2-bottom);
+    --typo-heading-size-mobile: var(--typo-heading-2-size-mobile);
+    --typo-heading-top-mobile: var(--typo-heading-2-top-mobile);
+    --typo-heading-bottom-mobile: var(--typo-heading-2-bottom-mobile);
 }
 
 .typo-heading-3 {
     --typo-heading-size: var(--typo-heading-3-size);
     --typo-heading-top: var(--typo-heading-3-top);
     --typo-heading-bottom: var(--typo-heading-3-bottom);
+    --typo-heading-size-mobile: var(--typo-heading-3-size-mobile);
+    --typo-heading-top-mobile: var(--typo-heading-3-top-mobile);
+    --typo-heading-bottom-mobile: var(--typo-heading-3-bottom-mobile);
 }
 
 .typo-heading-4 {
     --typo-heading-size: var(--typo-heading-4-size);
     --typo-heading-top: var(--typo-heading-4-top);
     --typo-heading-bottom: var(--typo-heading-4-bottom);
+    --typo-heading-size-mobile: var(--typo-heading-4-size-mobile);
+    --typo-heading-top-mobile: var(--typo-heading-4-top-mobile);
+    --typo-heading-bottom-mobile: var(--typo-heading-4-bottom-mobile);
 }
 
 .typo-heading-5 {
     --typo-heading-size: var(--typo-heading-5-size);
     --typo-heading-top: var(--typo-heading-5-top);
     --typo-heading-bottom: var(--typo-heading-5-bottom);
+    --typo-heading-size-mobile: var(--typo-heading-5-size-mobile);
+    --typo-heading-top-mobile: var(--typo-heading-5-top-mobile);
+    --typo-heading-bottom-mobile: var(--typo-heading-5-bottom-mobile);
 }
 
 .typo-heading-6 {
     --typo-heading-size: var(--typo-heading-6-size);
     --typo-heading-top: var(--typo-heading-6-top);
     --typo-heading-bottom: var(--typo-heading-6-bottom);
+    --typo-heading-size-mobile: var(--typo-heading-6-size-mobile);
+    --typo-heading-top-mobile: var(--typo-heading-6-top-mobile);
+    --typo-heading-bottom-mobile: var(--typo-heading-6-bottom-mobile);
     --typo-heading-snap-grid-bottom-offset: 0.16em;
+}
+
+.typo-display,
+.typo-poster {
+    --typo-heading-size: var(--typo-display-size);
+    --typo-heading-size-mobile: var(--typo-display-size-mobile);
+    --typo-heading-top: var(--typo-baseline-grid);
+    --typo-heading-top-mobile: var(--typo-baseline-grid);
+}
+
+.typo-poster {
+    --typo-heading-size: var(--typo-poster-size);
+    --typo-heading-size-mobile: var(--typo-poster-size-mobile);
+}
+
+.typo-heading:is(.typo-display, .typo-poster) {
+    font-size: var(--typo-display-fit, var(--typo-heading-size));
+    overflow-wrap: anywhere;
 }
 
 .typo-heading {
@@ -69,54 +136,100 @@
     width: 100%;
     max-width: 100%;
     margin: var(--typo-heading-top) 0 var(--typo-heading-bottom);
-    --typo-heading-snap-grid-bottom-offset: 0.118em;
     color: var(--typo-heading-color, currentColor);
     font-family: var(--typo-font-heading, var(--typo-font-body, inherit));
     font-size: var(--typo-heading-size);
-    font-weight: 700;
+    font-weight: var(--brockmann-weight-heading, 700);
     font-size-adjust: var(--typo-font-size-adjust-heading, var(--brockmann-font-size-adjust-heading, from-font));
     font-optical-sizing: var(--typo-font-optical-sizing, var(--brockmann-font-optical-sizing, auto));
     letter-spacing: normal;
-    line-height: 1;
-    text-transform: var(--typo-heading-text-transform, lowercase);
+    line-height: round(up, 1em, calc(var(--typo-baseline-grid) / 2));
+    text-transform: var(--brockmann-heading-case, var(--typo-heading-text-transform, lowercase));
     text-wrap: balance;
     overflow-wrap: normal;
     hyphens: manual;
 }
 
+@media (width < 48rem) {
+    .typo-heading {
+        overflow-wrap: anywhere;
+    }
+
+    .typo-body {
+        hyphenate-limit-chars: 7 3 3;
+    }
+}
+
+@media (max-width: 48rem) {
+    .typo-heading:is(.typo-display, .typo-poster) {
+        font-size: var(--typo-display-fit, var(--typo-heading-size-mobile));
+    }
+
+    .typo-heading {
+        margin: var(--typo-heading-top-mobile, var(--typo-heading-top)) 0
+            var(--typo-heading-bottom-mobile, var(--typo-heading-bottom));
+        font-size: var(--typo-heading-size-mobile, var(--typo-heading-size));
+    }
+}
+
 .typo-heading-snap-grid-bottom {
-    line-height: var(--lh-none, 1) !important;
-    transform: translateY(var(--typo-heading-snap-grid-bottom-offset));
+    --typo-heading-snap-grid-bottom-offset: 0.118em;
+    transform: translateY(var(--typo-shift, var(--typo-heading-snap-grid-bottom-offset)));
     transform-origin: left bottom;
+}
+
+[data-brockmann-rhythm] .typo-heading:not([data-brockmann-rhythm="local"] *) {
+    padding-bottom: var(--typo-remainder, 0px);
+    transform: translateY(var(--typo-shift, var(--typo-heading-snap-grid-bottom-offset, 0px)));
+}
+
+[data-brockmann-rhythm] :is(.typo-body, .typo-list):not([data-brockmann-rhythm="local"] *, .typo-list *) {
+    position: relative;
+    top: calc(var(--typo-baseline-grid) - var(--body-phase, var(--typo-baseline-grid)));
 }
 
 .typo-body {
     display: block;
-    max-width: var(--typo-measure, 75%);
+    max-width: var(--typo-prose-measure, var(--typo-measure, 100%));
     margin: 0 0 var(--typo-paragraph-space);
     color: inherit;
     font-family: var(--typo-font-body, inherit);
-    font-size: var(--typo-base-size);
-    font-weight: 400;
-    line-height: calc(var(--typo-body-line-height) / var(--typo-base-size));
+    font-size: var(--typo-prose-size, var(--typo-base-size));
+    font-weight: var(--brockmann-weight-body);
+    line-height: var(--typo-body-line-height);
+    font-kerning: normal;
+    font-optical-sizing: var(--typo-font-optical-sizing, var(--brockmann-font-optical-sizing, auto));
+    font-variant-ligatures: common-ligatures contextual;
+    letter-spacing: normal;
+    word-spacing: normal;
     text-align: start;
-    overflow-wrap: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+    line-break: auto;
     text-wrap: pretty;
-    hanging-punctuation: first last;
-    hyphenate-limit-chars: 6 3 2;
+    hanging-punctuation: first allow-end last;
+    hyphenate-limit-chars: 5 3 2;
+    hyphenate-limit-lines: 2;
     hyphenate-limit-last: always;
     hyphenate-limit-zone: 8%;
+    hyphenate-character: auto;
     -webkit-hyphens: auto;
     hyphens: auto;
 }
 
+.typo-body.typo-lead {
+    --body-phase: var(--lead-phase, var(--typo-baseline-grid));
+    font-size: var(--typo-step-1);
+    line-height: var(--typo-baseline-grid);
+}
+
 .typo-caption {
     display: block;
-    @apply b-m-0;
+    margin: 0;
     color: var(--typo-caption-color, currentColor);
     font-family: var(--typo-font-body, inherit);
     font-size: var(--typo-caption-size);
-    font-weight: 400;
+    font-weight: var(--brockmann-weight-body);
     font-optical-sizing: var(--typo-font-optical-sizing, var(--brockmann-font-optical-sizing, auto));
     line-height: calc(var(--typo-caption-line-height) / var(--typo-caption-size));
 }
@@ -126,34 +239,43 @@
 }
 
 .typo-meta {
+    font-family: var(--brockmann-font-meta, var(--brockmann-font-label));
+    font-weight: var(--brockmann-weight-meta, var(--brockmann-weight-label));
     color: var(--typo-meta-color, var(--typo-caption-color, currentColor));
-    font-variant-numeric: var(--typo-font-variant-numeric-ui, var(--brockmann-font-variant-numeric-ui, tabular-nums lining-nums));
+    font-variant-numeric: var(
+        --typo-font-variant-numeric-ui,
+        var(--brockmann-font-variant-numeric-ui, tabular-nums lining-nums)
+    );
     text-transform: uppercase;
     text-wrap: balance;
 }
 
 .typo-pre {
     display: block;
-    @apply b-m-0;
+    margin: 0;
     color: var(--typo-caption-color, currentColor);
-    font-family: var(--mono-font, var(--typo-font-body, inherit));
+    font-family: var(--brockmann-font-code);
     font-size-adjust: var(--typo-font-size-adjust-mono, var(--brockmann-font-size-adjust-mono, from-font));
     font-optical-sizing: var(--typo-font-optical-sizing, var(--brockmann-font-optical-sizing, auto));
     font-size: var(--typo-caption-size);
     line-height: calc(var(--typo-body-line-height) / var(--typo-caption-size));
     text-indent: 0;
-    @apply b-ps-0;
+    padding-inline-start: 0;
 }
 
 .typo-inline-code {
     color: var(--typo-code-inline-color, var(--typo-heading-color, currentColor));
-    font-family: var(--mono-font, var(--typo-font-body, inherit));
+    font-family: var(--brockmann-font-code);
     font-size: 0.92em;
+    line-height: 0;
 }
 
 .typo-code-block {
     position: relative;
     max-width: 100%;
+    background: var(--typo-code-block-background, var(--brockmann-surface));
+    margin-block: var(--typo-baseline-grid);
+    padding-inline: calc(var(--typo-baseline-grid) / 2);
 }
 
 .typo-code-block-pre {
@@ -161,21 +283,14 @@
     max-width: 100%;
     overflow-x: auto;
     margin: 0;
-    padding-right: var(--typo-code-block-padding-inline, var(--typo-paragraph-space));
-    padding-bottom: var(--typo-code-block-padding-block, var(--typo-paragraph-space));
-    padding-left: var(--typo-code-block-padding-inline, var(--typo-paragraph-space));
-    padding-top: calc(
-        var(--typo-code-block-padding-block, var(--typo-paragraph-space)) +
-            var(--typo-code-block-copy-button-height, 1.8rem) +
-            var(--typo-code-block-copy-button-offset, 0.5rem)
-    );
-    background: var(--typo-code-block-background, var(--ral-9016));
+    padding: calc(var(--typo-baseline-grid) - var(--mono-phase, 0.7lh)) 0 var(--mono-phase, 0.7lh);
+    background: var(--typo-code-block-background, var(--brockmann-surface));
     color: var(--typo-code-block-color, var(--typo-body-color, currentColor));
-    font-family: var(--mono-font, var(--typo-font-body, inherit));
+    font-family: var(--brockmann-font-code);
     font-size-adjust: var(--typo-font-size-adjust-mono, var(--brockmann-font-size-adjust-mono, from-font));
     font-optical-sizing: var(--typo-font-optical-sizing, var(--brockmann-font-optical-sizing, auto));
-    font-size: var(--typo-base-size);
-    line-height: calc(var(--typo-body-line-height) / var(--typo-base-size));
+    font-size: var(--typo-caption-size);
+    line-height: var(--typo-baseline-grid);
     tab-size: 4;
     text-indent: 0;
     white-space: pre;
@@ -191,22 +306,23 @@
 }
 
 .typo-code-block-toolbar {
-    position: absolute;
-    top: var(--typo-code-block-padding-block, var(--typo-paragraph-space));
-    left: var(--typo-code-block-padding-inline, var(--typo-paragraph-space));
-    right: var(--typo-code-block-padding-inline, var(--typo-paragraph-space));
-    z-index: 1;
+    position: relative;
+    top: calc(var(--typo-baseline-grid) - var(--mono-phase, 0.7em));
+    height: var(--typo-baseline-grid);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: calc(var(--typo-baseline-grid) / 2);
 }
 
 .typo-code-block-language {
     color: var(--typo-code-block-language-color, var(--typo-caption-color, currentColor));
     font-family: var(--typo-font-body, inherit);
     font-size: var(--typo-caption-size);
-    font-variant-numeric: var(--typo-font-variant-numeric-ui, var(--brockmann-font-variant-numeric-ui, tabular-nums lining-nums));
+    font-variant-numeric: var(
+        --typo-font-variant-numeric-ui,
+        var(--brockmann-font-variant-numeric-ui, tabular-nums lining-nums)
+    );
     font-optical-sizing: var(--typo-font-optical-sizing, var(--brockmann-font-optical-sizing, auto));
     line-height: 1;
     text-transform: lowercase;
@@ -217,11 +333,11 @@
     align-items: center;
     justify-content: flex-end;
     min-width: var(--typo-code-block-copy-button-min-width, 10ch);
-    height: var(--typo-code-block-copy-button-height, 1rem);
+    height: var(--typo-base-size);
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--typo-code-block-copy-button-color, var(--ral-9005));
+    color: var(--typo-code-block-copy-button-color, var(--brockmann-heading));
     font-family: var(--typo-font-body, inherit);
     font-size: var(--typo-caption-size);
     line-height: 1;
@@ -236,7 +352,7 @@
 }
 
 .typo-code-block-copy[data-copied="true"] {
-    color: var(--typo-code-block-copy-button-color, var(--ral-9005));
+    color: var(--typo-code-block-copy-button-color, var(--brockmann-heading));
 }
 
 .typo-code-block-caption {
@@ -246,12 +362,12 @@
 }
 
 .typo-code-block :is(.token.comment, .token.prolog, .token.doctype, .token.cdata) {
-    color: var(--typo-code-token-comment, var(--ral-9007));
+    color: var(--typo-code-token-comment, var(--brockmann-muted));
     font-style: italic;
 }
 
 .typo-code-block :is(.token.punctuation, .token.operator, .token.entity) {
-    color: var(--typo-code-token-punctuation, var(--ral-9007));
+    color: var(--typo-code-token-punctuation, var(--brockmann-muted));
 }
 
 .typo-code-block
@@ -265,8 +381,8 @@
         .token.selector,
         .token.tag
     ) {
-    color: var(--typo-code-token-keyword, var(--ral-9005));
-    font-weight: 600;
+    color: var(--typo-code-token-keyword, var(--brockmann-heading));
+    font-weight: var(--brockmann-weight-heading, 600);
 }
 
 .typo-code-block
@@ -279,21 +395,13 @@
         .token.namespace,
         .token.symbol
     ) {
-    color: var(--typo-code-token-symbol, var(--ral-8022));
-    font-weight: 500;
+    color: var(--typo-code-token-symbol, var(--brockmann-foreground));
+    font-weight: var(--brockmann-weight-control, 500);
 }
 
 .typo-code-block
-    :is(
-        .token.string,
-        .token.char,
-        .token.attr-value,
-        .token.regex,
-        .token.url,
-        .token.number,
-        .token.unit
-    ) {
-    color: var(--typo-code-token-literal, var(--ral-8022));
+    :is(.token.string, .token.char, .token.attr-value, .token.regex, .token.url, .token.number, .token.unit) {
+    color: var(--typo-code-token-literal, var(--brockmann-foreground));
 }
 
 .typo-code-block :is(.token.inserted, .token.deleted, .token.important) {
@@ -301,26 +409,20 @@
 }
 
 .typo-code-block .token.inserted {
-    background: var(
-        --typo-code-token-inserted-background,
-        color-mix(in oklab, var(--ral-9007) 14%, var(--ral-9016))
-    );
+    background: var(--typo-code-token-inserted-background, var(--brockmann-surface));
 }
 
 .typo-code-block .token.deleted {
-    background: var(
-        --typo-code-token-deleted-background,
-        color-mix(in oklab, var(--ral-8022) 12%, var(--ral-9016))
-    );
+    background: var(--typo-code-token-deleted-background, var(--brockmann-surface));
 }
 
 .typo-list {
     display: block;
-    max-width: var(--typo-measure, 75%);
+    max-width: var(--typo-prose-measure, var(--typo-measure, 100%));
     list-style: disc;
     list-style-position: outside;
     margin: var(--typo-paragraph-space) 0;
-    @apply b-pl-8;
+    padding-left: var(--typo-baseline-grid);
 }
 
 .typo-list-ordered {
@@ -330,16 +432,16 @@
 .typo-list-item {
     color: inherit;
     font-family: var(--typo-font-body, inherit);
-    font-size: var(--typo-base-size);
-    font-weight: 400;
+    font-size: var(--typo-prose-size, var(--typo-base-size));
+    font-weight: var(--brockmann-weight-body);
     font-optical-sizing: var(--typo-font-optical-sizing, var(--brockmann-font-optical-sizing, auto));
-    line-height: calc(var(--typo-body-line-height) / var(--typo-base-size));
+    line-height: var(--typo-body-line-height);
     text-wrap: pretty;
-    margin-bottom: calc(var(--typo-paragraph-space) * 0.5);
+    margin-bottom: var(--typo-baseline-grid);
 }
 
 .typo-list-item:last-child {
-    @apply b-mb-0;
+    margin-bottom: 0;
 }
 
 .typo-editorial-link,
@@ -347,10 +449,16 @@
     color: var(--typo-editorial-link-color, var(--typo-caption-color, currentColor));
     font-family: var(--typo-font-body, inherit);
     font-size: var(--typo-editorial-link-size, var(--typo-caption-size));
-    font-weight: 400;
-    font-variant-numeric: var(--typo-font-variant-numeric-ui, var(--brockmann-font-variant-numeric-ui, tabular-nums lining-nums));
+    font-weight: var(--brockmann-weight-body);
+    font-variant-numeric: var(
+        --typo-font-variant-numeric-ui,
+        var(--brockmann-font-variant-numeric-ui, tabular-nums lining-nums)
+    );
     font-optical-sizing: var(--typo-font-optical-sizing, var(--brockmann-font-optical-sizing, auto));
-    line-height: calc(var(--typo-editorial-link-line-height, var(--typo-caption-line-height)) / var(--typo-editorial-link-size, var(--typo-caption-size)));
+    line-height: calc(
+        var(--typo-editorial-link-line-height, var(--typo-caption-line-height)) /
+            var(--typo-editorial-link-size, var(--typo-caption-size))
+    );
     text-decoration: none;
     text-decoration-thickness: from-font;
     text-underline-offset: 0.18em;
@@ -360,10 +468,7 @@
 .typo-editorial-link:focus-visible,
 [data-typo-root] a.typo-editorial-link:hover,
 [data-typo-root] a.typo-editorial-link:focus-visible {
-    color: var(
-        --typo-editorial-link-hover-color,
-        var(--typo-editorial-link-color, currentColor)
-    );
+    color: var(--typo-editorial-link-hover-color, var(--typo-editorial-link-color, currentColor));
     text-decoration: underline;
 }
 
@@ -372,10 +477,32 @@
 .typo-editorial-link[data-active="true"],
 [data-typo-root] a.typo-editorial-link[aria-current="page"],
 [data-typo-root] a.typo-editorial-link[data-active="true"] {
-    color: var(
-        --typo-editorial-link-active-color,
-        var(--typo-heading-color, currentColor)
-    );
+    color: var(--typo-editorial-link-active-color, var(--typo-heading-color, currentColor));
+}
+
+/* Measure the same line box for the wordmark, navigation labels and links.
+   Compact menu labels use the regular caption metrics instead. */
+.typo-nav:not(.typo-meta) {
+    font-family: var(--brockmann-font-label);
+    font-weight: var(--brockmann-weight-label);
+    text-transform: var(--brockmann-label-case);
+}
+
+.typo-nav,
+.typo-caption-row {
+    font-size: var(--typo-caption-size);
+    line-height: var(--typo-baseline-grid);
+    translate: 0 calc(var(--typo-baseline-grid) - var(--caption-row-phase, var(--typo-baseline-grid)));
+}
+
+.typo-nav {
+    translate: 0 calc(var(--typo-baseline-grid) - var(--nav-phase, var(--typo-baseline-grid)));
+}
+
+.typo-base-row,
+[data-brockmann-rhythm] .typo-link-list-link:not([data-brockmann-rhythm="local"] *) {
+    line-height: var(--typo-baseline-grid);
+    translate: 0 calc(var(--typo-baseline-grid) - var(--base-row-phase, var(--typo-baseline-grid)));
 }
 
 .typo-link-list {
@@ -388,11 +515,7 @@
 
 .typo-link-list-item {
     list-style: none;
-    margin-bottom: calc(var(--typo-paragraph-space) * 0.5);
-}
-
-.typo-link-list-item:last-child {
-    @apply b-mb-0;
+    margin: 0;
 }
 
 .typo-link-list-item::marker {
@@ -410,7 +533,7 @@
     color: var(--typo-link-color, currentColor);
     font-family: var(--typo-font-body, inherit);
     font-size: var(--typo-base-size);
-    font-weight: 400;
+    font-weight: var(--brockmann-weight-body);
     font-optical-sizing: var(--typo-font-optical-sizing, var(--brockmann-font-optical-sizing, auto));
     line-height: calc(var(--typo-body-line-height) / var(--typo-base-size));
     text-decoration: none;
@@ -443,10 +566,24 @@
 }
 
 .typo-link-list-indicator {
+    /* Let the label set the row height even when the mono face has a taller ascent. */
+    line-height: 1;
     justify-self: end;
     white-space: nowrap;
     color: currentColor;
+    font-family: var(--brockmann-font-code);
     text-decoration: none;
+}
+
+.brockmann-divider {
+    display: block;
+    inline-size: 100%;
+    block-size: 1px;
+    min-block-size: 1px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--typo-body-color, currentColor);
 }
 
 .typo-figure {
@@ -455,14 +592,133 @@
     margin: var(--typo-figure-space) 0;
 }
 
+.typo-image,
 .typo-figure-image {
     display: block;
     width: 100%;
-    height: auto;
+    block-size: calc(var(--typo-image-rows) * var(--typo-baseline-grid));
+    object-fit: cover;
 }
 
 .typo-figure-caption {
     margin-top: var(--typo-caption-gap);
+}
+
+/* A following block's whole-row margin absorbs a heading's half-row margin
+   in normal flow. Calibrate the heading against the space that survives. */
+[data-brockmann-rhythm]
+    .typo-heading:has(+ :is(.typo-heading, .typo-figure, .katex-display, .typo-list, .typo-table-scroll)) {
+    margin-bottom: 0;
+}
+
+/* The caption takes the final grid row. */
+[data-brockmann-rhythm] .typo-figure:has(> .typo-figure-image + figcaption):not([data-brockmann-rhythm="local"] *) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+}
+
+[data-brockmann-rhythm] .typo-figure-image + .typo-figure-caption:not([data-brockmann-rhythm="local"] *) {
+    margin-top: 0;
+    line-height: var(--typo-baseline-grid);
+    translate: 0 calc(var(--typo-baseline-grid) - var(--caption-row-phase, var(--typo-baseline-grid)));
+}
+
+[data-brockmann-rhythm] .katex-display {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    margin-block: var(--typo-baseline-grid);
+    padding-block: var(--math-before, 0px) var(--math-after, 0px);
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/* Let mathematical struts reserve room for tall notation without imposing
+   the math font's default leading on every line of prose. */
+[data-brockmann-rhythm] :is(.typo-body, .typo-list-item) .katex:not(.katex-display *) {
+    line-height: 0;
+}
+
+[data-brockmann-rhythm] :is(.typo-body, .typo-list-item) .katex:not(.katex-display *) > .katex-html > .katex-base {
+    margin-block: calc(var(--typo-baseline-grid) / -8) calc(var(--typo-baseline-grid) / -4);
+}
+
+.typo-table-scroll {
+    display: block;
+    max-width: 100%;
+    margin: var(--typo-figure-space) 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+}
+
+.typo-table {
+    width: 100%;
+    min-width: 100%;
+    border-collapse: collapse;
+    box-shadow:
+        inset 0 2px currentColor,
+        inset 0 -2px currentColor;
+    color: inherit;
+    font-family: var(--typo-font-body, inherit);
+    font-size: var(--typo-base-size);
+    font-variant-numeric: var(
+        --typo-font-variant-numeric-ui,
+        var(--brockmann-font-variant-numeric-ui, tabular-nums lining-nums)
+    );
+    line-height: calc(var(--typo-body-line-height) / var(--typo-base-size));
+    table-layout: auto;
+}
+
+.typo-table-header {
+    box-shadow: inset 0 -1px currentColor;
+}
+
+.typo-table-footer {
+    border-top: 1px solid var(--typo-body-color, currentColor);
+}
+
+.typo-table-head,
+.typo-table-cell {
+    padding-block: 0;
+    padding-inline: calc(var(--typo-baseline-grid) / 2);
+    vertical-align: top;
+    text-align: left;
+    text-wrap: pretty;
+}
+
+.typo-table > thead > tr:first-child > *,
+.typo-table:not(:has(thead)) > tbody:first-of-type > tr:first-child > * {
+    padding-top: calc(var(--typo-baseline-grid) - var(--base-row-phase, 0.72lh));
+}
+
+.typo-table > :is(tfoot, tbody):last-child > tr:last-child > * {
+    padding-bottom: var(--base-row-phase, 0.72lh);
+}
+
+.typo-table-cell {
+    overflow-wrap: anywhere;
+}
+
+.typo-table-head {
+    color: var(--typo-heading-color, currentColor);
+    font-weight: var(--brockmann-weight-heading, 600);
+    white-space: nowrap;
+}
+
+.typo-table-row > :first-child {
+    padding-left: 0;
+}
+
+.typo-table-row > :last-child {
+    padding-right: 0;
+}
+
+.typo-table-caption {
+    caption-side: bottom;
+    padding-top: var(--typo-caption-gap);
+    text-align: right;
 }
 
 .typo-hostile-string {
@@ -472,12 +728,27 @@
     text-wrap: wrap;
 }
 
-@supports (text-box-trim: trim-both) {
-    .typo-caption,
-    .typo-meta,
-    .typo-code-block-language {
-        text-box-trim: trim-both;
-        text-box-edge: cap alphabetic;
+/* Compensate for the final partial row without stretching media or changing leading. */
+@supports (height: calc-size(auto, round(up, size, 1px))) {
+    [data-brockmann-rhythm]
+        :where(
+            .brockmann-grid > div,
+            .brockmann-grid > article,
+            .brockmann-grid > section,
+            .brockmann-grid > header,
+            .brockmann-grid > aside,
+            .brockmann-grid > figure,
+            .brockmann-grid > a,
+            .typo-media,
+            .typo-figure,
+            .typo-table-scroll,
+            .katex-display,
+            .typo-list,
+            .typo-link-list,
+            .typo-body:has(.katex),
+            .typo-list-item
+        ):not(.brockmann-block, .brockmann-spacer, .brockmann-grid, [data-brockmann-rhythm="local"] *) {
+        block-size: calc-size(auto, round(up, size, var(--typo-baseline-grid)));
     }
 }
 
@@ -486,4 +757,46 @@
     width: 100%;
     flex: none;
     block-size: calc(var(--typo-baseline-grid) * var(--brockmann-spacer-multiple, 1));
+}
+
+.ar-hy::before {
+    content: "-";
+}
+
+/* Keep height constraints and decorative borders on the child. */
+.brockmann-block {
+    display: flow-root;
+    min-width: 0;
+    align-self: start;
+    padding-bottom: var(--brockmann-remainder, 0px);
+}
+
+.typo-compact,
+.typo-small,
+.typo-micro {
+    margin: 0;
+    font-family: var(--typo-font-body);
+    font-size: var(--typo-base-size);
+    line-height: var(--typo-baseline-grid);
+}
+
+.typo-small {
+    font-size: var(--typo-small-size);
+    line-height: var(--typo-small-leading);
+}
+
+.typo-micro {
+    font-size: var(--typo-micro-size);
+    line-height: var(--typo-micro-leading);
+}
+
+.brockmann-center {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: safe center;
+}
+
+.brockmann-center > :only-child {
+    position: relative;
+    top: var(--brockmann-center-shift, 0px);
 }
