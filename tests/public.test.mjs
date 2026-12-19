@@ -82,3 +82,10 @@ test("distribution has complete entry points, CSS and upstream notices", async (
     assert.equal(read("../dist/LICENSE.good-rag"), read("../src/vendor/good-rag/LICENSE"));
     assert.match(read("../dist/LICENSE.good-rag"), /Jean Chen[\s\S]*Gerard D.C. Kuiken/);
 });
+
+test("server paint scripts arrive as static browser code", async () => {
+    const { displayScript, bodyScript, headScript } = await import("../dist/paint.js");
+    for (const source of [displayScript, bodyScript, headScript]) assert.doesNotMatch(source, /<\/script/i);
+    const document = { querySelectorAll: () => [] };
+    Function("document", displayScript)(document);
+});

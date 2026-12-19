@@ -22,6 +22,14 @@ await build({
     external: ["react"],
     chunkNames: "chunks/[name]-[hash]",
 });
+// Freeze inline scripts before a consumer bundler can rewrite function bodies.
+const paint = await import("../dist/paint.js");
+await writeFile(
+    "dist/paint.js",
+    Object.entries(paint)
+        .map(([name, script]) => `export const ${name} = ${JSON.stringify(script)};\n`)
+        .join("")
+);
 await import("./generate-presets.mjs");
 for (const [key, file] of Object.entries(manifest.exports)) {
     if (!file.endsWith(".css")) continue;
