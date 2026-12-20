@@ -7,7 +7,7 @@ Brockmann sets type, columns and space from a base size and a ratio. The default
 Use the **built tarball** from [Releases](https://github.com/derKlinke/brockmann/releases). The repository root is a private build manifest and points at TypeScript sources. Use Node 22.18+ and an ESM bundler. The React components require React 19.
 
 ```sh
-npm install react@19 react-dom@19 https://github.com/derKlinke/brockmann/releases/download/v2.0.0/derklinke-brockmann-2.0.0.tgz
+npm install react@19 react-dom@19 https://github.com/derKlinke/brockmann/releases/download/v2.0.1/derklinke-brockmann-2.0.1.tgz
 ```
 
 Import the stylesheet once in the application layout. It includes the generated preset, typography and grid. No Tailwind, global reset, external stylesheet or font download is required.
@@ -34,7 +34,7 @@ export function Story() {
 }
 ```
 
-CSS supplies the first layout. Mount the browser module for measured baselines, image fitting and paragraph composition. See [the complete example](https://github.com/derKlinke/brockmann/blob/v2.0.0/examples/article.tsx) and [a brand stylesheet](https://github.com/derKlinke/brockmann/blob/v2.0.0/examples/brand.css).
+CSS supplies the first layout. Mount the browser module for measured baselines, image fitting and paragraph composition. See [the complete example](https://github.com/derKlinke/brockmann/blob/v2.0.1/examples/article.tsx) and [a brand stylesheet](https://github.com/derKlinke/brockmann/blob/v2.0.1/examples/brand.css).
 
 ## Browser integration
 
@@ -74,7 +74,9 @@ If a large title wraps before hydration, import `displayScript` from `@derklinke
 <script nonce={nonce} dangerouslySetInnerHTML={{ __html: displayScript }} />
 ```
 
-The script measures only display and poster titles already present. Temporary zero-duration effects reserve the fitted size and remaining row space while preserving React’s attributes and text nodes. The normal `typeset` call takes over on mount. This cannot prevent a shift from a late stylesheet, a different fallback font or a title that painted before its script arrived.
+The script measures display and poster titles already in the document. If a title is using a fallback, Brockmann remeasures it as soon as its matching font loads, even while other fonts are still loading. Temporary effects reserve the fitted size and whole rows without changing React’s attributes or text nodes. If the font fails, the fallback fit stays in place.
+
+Call `typeset` on mount as shown above. It takes over pending measurements and fits the lines. Display and poster titles keep their original wrapping if the proposed breaks would change their height. A font that arrives after the first visible frame can still move text, so preload the correct face and weight and use a fallback with similar widths. Upgrading from 2.0.0 needs no new script or component props.
 
 ### First paint for static HTML and Astro
 
@@ -190,4 +192,4 @@ Headings use half-row leading rounded up, whole-row space above and half a row b
 
 Run `npm ci`, `npm test` and `npm run pack:check` in the standalone checkout. Build regenerates `styles/presets/site.css`. Edit the template and scale implementation, then commit the generated file. Pack only with `npm pack ./dist`. The manual publish workflow verifies a tagged build against its GitHub release archive before attempting npm trusted publishing.
 
-Brockmann is MIT licensed. Its rag engine directly adapts Jean Chen’s [Good Rag 0.4.2](https://www.npmjs.com/package/good-rag/v/0.4.2), copyright 2026 Jean Chen. The phrase penalties and dynamic programming solver come from `goodrag.js`. Brockmann measures unwrapped DOM ranges, fits to one column edge with 1.5 px of safety, restores original nodes on cleanup and schedules nearby text as the viewport changes. It loads the upstream Liang hyphenator and US English TeX patterns separately. See [the adaptation notes](https://github.com/derKlinke/brockmann/tree/v2.0.0/src/vendor/good-rag) and the distributed `GOOD-RAG.md` and `LICENSE.good-rag`. Preserve both the MIT notice and Gerard D.C. Kuiken’s 1990, 2004 and 2005 pattern notice when redistributing.
+Brockmann is MIT licensed. Its rag engine directly adapts Jean Chen’s [Good Rag 0.4.2](https://www.npmjs.com/package/good-rag/v/0.4.2), copyright 2026 Jean Chen. The phrase penalties and dynamic programming solver come from `goodrag.js`. Brockmann measures unwrapped DOM ranges, fits to one column edge with 1.5 px of safety, restores original nodes on cleanup and schedules nearby text as the viewport changes. It loads the upstream Liang hyphenator and US English TeX patterns separately. See [the adaptation notes](https://github.com/derKlinke/brockmann/tree/v2.0.1/src/vendor/good-rag) and the distributed `GOOD-RAG.md` and `LICENSE.good-rag`. Preserve both the MIT notice and Gerard D.C. Kuiken’s 1990, 2004 and 2005 pattern notice when redistributing.
