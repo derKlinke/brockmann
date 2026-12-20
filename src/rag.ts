@@ -92,7 +92,8 @@ export function observeRag(root: ParentNode = document): () => void {
         restore.delete(el);
         measured.delete(el);
 
-        const height = el.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+        const boxHeight = el.clientHeight;
+        const height = boxHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
         if (css.whiteSpace === "nowrap" || height <= parseFloat(css.lineHeight) * 1.2) return;
 
         measured.set(el, key);
@@ -122,7 +123,9 @@ export function observeRag(root: ParentNode = document): () => void {
         }
         const undo = compose(el, options, options.hyph ? hyphenator?.points : undefined);
         if (undo) {
-            if (el.scrollWidth > el.clientWidth + 1) undo();
+            // Keep the rows reserved for display titles when fitting individual lines.
+            const changedRows = el.matches(".typo-display, .typo-poster") && el.clientHeight !== boxHeight;
+            if (changedRows || el.scrollWidth > el.clientWidth + 1) undo();
             else restore.set(el, undo);
         }
     }

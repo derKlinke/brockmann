@@ -1,6 +1,11 @@
 /** Keep display words whole by descending the active scale within their actual column. */
 export function observeDisplay(root: ParentNode, prepaint?: (height: number, row: number) => number) {
-    const headings = root.querySelectorAll<HTMLElement>(
+    // The inline script and the hydrated module run in separate scopes. Keep the
+    // pending fit on its heading without changing React's markup.
+    const pending = Symbol.for("brockmann.display.pending");
+    const owner = Symbol();
+    type Heading = HTMLElement & { [pending]?: symbol };
+    const headings = root.querySelectorAll<Heading>(
         ".typo-heading:is(.typo-display, .typo-poster):not([data-typo-rag=off] *)"
     );
     if (!headings.length) return () => {};
@@ -50,28 +55,61 @@ export function observeDisplay(root: ParentNode, prepaint?: (height: number, row
         }
         if (prepaint) {
             const options = { id, duration: 0, fill: "forwards" } as const;
-            if (size < max) heading.animate({ fontSize: size + "px" }, options);
             const row = parseFloat(css.getPropertyValue("--typo-baseline-grid"));
+            if (size < max) {
+                // WebKit can resolve the heading's 1em leading before the font-size
+                // effect. Give it the fitted size in the same half-row rule.
+                const fontSize = size + "px";
+                const lineHeight = `round(up, ${fontSize}, ${row / 2}px)`;
+                heading.animate({ fontSize, lineHeight }, options);
+            }
             if (row > 0 && heading.closest('[data-brockmann-rhythm=""]')) {
-                const height = heading.getBoundingClientRect().height + parseFloat(css.marginBottom);
-                const extra = prepaint(height, row);
-                if (extra) heading.animate({ paddingBottom: extra + "px" }, options);
+                const height = heading.getBoundingClientRect().height;
+                const extra = prepaint(height + parseFloat(css.marginBottom), row);
+                if (extra) heading.animate({ minHeight: height + extra + "px" }, options);
             }
         } else {
             heading.style.setProperty("--typo-display-fit", size + "px");
         }
+        return css;
+    }
+    async function watchFace(heading: Heading, css: CSSStyleDeclaration) {
+        // A different family or weight can keep the page-wide loadingdone event
+        // waiting. Use the matching face and unicode ranges for just this title.
+        const font = `${css.fontStyle} ${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+        const text = heading.textContent || " ";
+        let faces: FontFace[] = [];
+        try {
+            if (document.fonts.check(font, text)) return;
+            heading[pending] = owner;
+            faces = await document.fonts.load(font, text);
+        } catch {
+            // An unavailable face or unsupported shorthand keeps the fallback fit.
+        }
+        if (heading[pending] !== owner) return;
+        delete heading[pending];
+        if (!faces.length || !heading.isConnected) return;
+        previous.delete(heading);
+        fit(heading);
+    }
+    function start(heading: Heading) {
+        // Later streamed scripts must leave already hydrated headings alone.
+        if (prepaint && heading.style.getPropertyValue("--typo-display-fit")) return;
+        delete heading[pending];
+        const css = fit(heading);
+        if (css && document.fonts) void watchFace(heading, css);
     }
     function refresh() {
         previous.clear();
         headings.forEach(fit);
     }
     if (prepaint) {
-        refresh();
+        headings.forEach(start);
         return () => {};
     }
     const observer = new ResizeObserver((entries) => entries.forEach(({ target }) => fit(target as HTMLElement)));
     headings.forEach((heading) => {
-        fit(heading);
+        start(heading);
         observer.observe(heading);
     });
     narrow.addEventListener("change", refresh);
@@ -80,6 +118,9 @@ export function observeDisplay(root: ParentNode, prepaint?: (height: number, row
         observer.disconnect();
         document.fonts.removeEventListener("loadingdone", refresh);
         narrow.removeEventListener("change", refresh);
-        headings.forEach((heading) => heading.style.removeProperty("--typo-display-fit"));
+        headings.forEach((heading) => {
+            if (heading[pending] === owner) delete heading[pending];
+            heading.style.removeProperty("--typo-display-fit");
+        });
     };
 }
